@@ -1787,7 +1787,7 @@ try {
     await attendreTexte('#vue', G.nom);
   });
 
-  await etape('Statistiques : sans jeton ni en local, rien n’est chargé ni proposé', async () => {
+  await etape('Statistiques : copie locale (localhost) jamais comptée, rien n’est chargé ni proposé', async () => {
     await page.goto(`${BASE}#/reglages`);
     await attendreTexte('#vue', 'À propos');
     assert.equal(await page.locator('input[data-reglage="statistiques"]').count(), 0);
@@ -1795,13 +1795,13 @@ try {
   });
 
   await etape('Statistiques : script Cloudflare à l’ouverture, une seule fois, case pour refuser', async () => {
-    // Navigateur à part, sans service worker : le module est servi avec un jeton d'essai et comme
+    // Navigateur à part, sans service worker : le module est servi avec un jeton d'essai (à la place du vrai) et comme
     // si l'appli était en ligne ; le script de Cloudflare est remplacé par un script vide (rien ne part).
     const JETON = '0123456789abcdef0123456789abcdef';
     const SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js';
     const source = await readFile(join(copie, 'js', 'statistiques.js'), 'utf8');
     const essai = source
-      .replace("export const JETON_STATISTIQUES = '';", `export const JETON_STATISTIQUES = '${JETON}';`)
+      .replace(/export const JETON_STATISTIQUES = '[^']*';/, `export const JETON_STATISTIQUES = '${JETON}';`)
       .replace("adresse?.protocol === 'https:' && !HOTE_LOCAL.test(adresse.hostname ?? '')", 'true');
     assert.ok(essai.includes(`'${JETON}'`) && !essai.includes('HOTE_LOCAL.test('), 'module des statistiques adapté pour l’essai');
     const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'fr-FR', serviceWorkers: 'block' });
@@ -1809,7 +1809,7 @@ try {
     await ctx.route('**/js/statistiques.js', (route) => route.fulfill({ body: essai, contentType: 'text/javascript; charset=utf-8' }));
     await ctx.route('https://static.cloudflareinsights.com/**', (route) => {
       appels.push(route.request().url());
-      return route.fulfill({ body: '', contentType: 'text/javascript' });
+      return route.fulfill({ body: '', contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }); // chargé en module : CORS
     });
     const p = await ctx.newPage();
     const erreurs = [];
@@ -1828,6 +1828,7 @@ try {
       await attendreAppels(1);
       assert.equal(await balise.count(), 1);
       assert.deepEqual(JSON.parse(await balise.getAttribute('data-cf-beacon')), { token: JETON, spa: false });
+      assert.equal(await balise.getAttribute('type'), 'module');
       await caseStat.scrollIntoViewIfNeeded();
       await p.screenshot({ path: join(captures, '56-statistiques.png') });
       // Changement d'écran : pas de second chargement

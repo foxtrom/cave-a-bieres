@@ -11,7 +11,7 @@
  * Il n'est pas secret : il figure dans toute page qui l'utilise.
  * Vide : rien n'est chargé et la case « Compter mes ouvertures » n'apparaît pas.
  */
-export const JETON_STATISTIQUES = '';
+export const JETON_STATISTIQUES = '2d2513c728de49fa98608faa1dba4b55';
 
 export const SCRIPT_STATISTIQUES = 'https://static.cloudflareinsights.com/beacon.min.js';
 
@@ -33,7 +33,7 @@ export function statistiquesProposees(adresse, jeton = JETON_STATISTIQUES) {
 export function chargerStatistiques(doc, jeton = JETON_STATISTIQUES) {
   if (!jetonValide(jeton) || doc.querySelector(`script[src="${SCRIPT_STATISTIQUES}"]`)) return false;
   const script = doc.createElement('script');
-  script.defer = true;
+  script.type = 'module'; // comme le code fourni par Cloudflare
   script.src = SCRIPT_STATISTIQUES;
   // spa: false : une mesure par ouverture de l'appli, pas une à chaque écran visité.
   script.setAttribute('data-cf-beacon', JSON.stringify({ token: jeton, spa: false }));

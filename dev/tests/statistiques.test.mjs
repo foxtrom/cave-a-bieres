@@ -20,8 +20,8 @@ function fausseDocument() {
   };
 }
 
-test('statistiques : jeton vide tant que Cloudflare n’en a pas donné, forme contrôlée', () => {
-  assert.equal(typeof JETON_STATISTIQUES, 'string');
+test('statistiques : jeton Cloudflare en place et bien formé, forme contrôlée', () => {
+  assert.equal(jetonValide(JETON_STATISTIQUES), true, 'jeton recopié de Cloudflare');
   assert.equal(jetonValide(JETON), true);
   for (const mauvais of ['', null, undefined, 'court', `${JETON} `, '<script>', 'a'.repeat(65)]) {
     assert.equal(jetonValide(mauvais), false, String(mauvais));
@@ -47,6 +47,6 @@ test('statistiques : script Cloudflare ajouté une seule fois, une mesure par ou
   assert.equal(doc.scripts.length, 1);
   const [script] = doc.scripts;
   assert.equal(script.src, SCRIPT_STATISTIQUES);
-  assert.equal(script.defer, true);
+  assert.equal(script.type, 'module');
   assert.deepEqual(JSON.parse(script.attributs['data-cf-beacon']), { token: JETON, spa: false });
 });

@@ -5,6 +5,7 @@ Application web personnelle pour suivre le stock de bières maison : combien de 
 - Fonctionne sur iPhone, installée sur l'écran d'accueil, **même sans réseau** (à la cave).
 - Aucun serveur à soi : les données restent dans le téléphone. La sauvegarde passe par un fichier exporté dans Fichiers ou iCloud Drive et, une fois le relais RAPT installé, par une copie automatique sur ce relais.
 - Hébergement gratuit sur GitHub Pages.
+- Statistiques d'utilisation facultatives et anonymes : nombre d'ouvertures, sans cookie ni identifiant, aucune donnée de brassage envoyée (section 8).
 
 Le cahier des charges complet est dans [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md).
 
@@ -229,6 +230,7 @@ Node.js est nécessaire (déjà installé sur ce PC).
 | `js/naouri.js` | Silhouette du Puy de Naouri (étiquettes, en-tête, icône) |
 | `js/inventaire.js` | Stock : articles, unités, vérification d'une recette, déduction, liste de courses, import d'un tableau, catégories |
 | `js/fermentation.js` | Suivi RAPT Pill : mesures, densité initiale, degré, stabilité, courbes |
+| `js/statistiques.js` | Statistiques d'utilisation : Cloudflare Web Analytics, anonyme et facultatif (section 8) |
 | `relais-rapt/worker.js` | Relais Cloudflare entre l'appli et RAPT (section 7), à copier dans Cloudflare |
 | `js/donnees.js` | Structure des données, réglages, fichier de sauvegarde, rappel d'export |
 | `js/db.js` | Enregistrement dans le téléphone (IndexedDB) |
@@ -308,6 +310,37 @@ Rien d'autre à régler : le relais crée lui-même ses clés de notification (V
 ### Secours : ancienne API RAPT
 
 Sans espace `MESURES` relié, le relais interroge l'ancienne API (`api.rapt.io`) avec deux secrets de plus : `RAPT_EMAIL` (adresse du compte) et `RAPT_CLE_API` (clé créée sur app.rapt.io → My Account → API Secrets). Cette voie dépend du portail qui ferme le 31/12/2026, et les Pills passées sur RAPT Brew n'y envoient peut-être plus leurs mesures. Sans espace `MESURES`, pas de copie de sauvegarde sur le relais.
+
+---
+
+## 8. Statistiques d'utilisation (Cloudflare Web Analytics, facultatif)
+
+Pour savoir combien de fois l'appli est ouverte, et d'où, sans rien demander aux utilisateurs : **Cloudflare Web Analytics**, gratuit.
+
+- Il compte les **ouvertures**, pas les personnes : un brasseur qui lance l'appli 50 fois compte pour 50. Reprendre l'appli restée en arrière-plan ne compte pas.
+- Il donne le pays, le type d'appareil (iPhone, Android, ordinateur) et le navigateur.
+- Ni cookie, ni identifiant, rien d'enregistré sur le téléphone. Aucune donnée de brassage n'est envoyée.
+
+### a) Obtenir le jeton (une seule fois)
+
+1. Tableau de bord Cloudflare (le même compte que le relais) → **Web Analytics** (dans **Analytics & Logs**, ou par la recherche du tableau de bord) → **Add a site**.
+2. Hostname : `foxtrom.github.io` (pour une copie de l'appli publiée ailleurs, son propre domaine) → **Done**.
+3. Cloudflare affiche un bout de code `<script … data-cf-beacon='{"token": "…"}'>`. Recopier la valeur de `token`, une suite de lettres et de chiffres. Ce jeton n'est pas secret : il apparaît dans toute page qui l'utilise.
+4. Le mettre dans `js/statistiques.js` (`JETON_STATISTIQUES = '…'`), incrémenter `VERSION` dans `sw.js`, publier.
+
+### b) Lire les statistiques
+
+Cloudflare → **Web Analytics** → le site :
+
+- **Visits** : à peu près le nombre d'ouvertures de l'appli ;
+- répartition par pays, appareil et navigateur ;
+- filtrer sur le chemin `/cave-a-bieres/` si d'autres pages du domaine utilisent le même jeton.
+
+### c) À savoir
+
+- **Chaque utilisateur peut refuser d'être compté** dans **Réglages › À propos** : case « Compter mes ouvertures de l'appli », cochée d'office. Décochée, plus rien n'est envoyé dès l'ouverture suivante. La décocher sur son propre téléphone pour ne compter que les autres.
+- **Les chiffres sont un minimum** : sans réseau (à la cave), l'ouverture n'est pas comptée. Les bloqueurs de publicité ou de pisteurs peuvent aussi empêcher le comptage.
+- **Jeton vide** : rien n'est chargé et la case n'apparaît pas. Une copie sur l'ordinateur (`localhost`, tests) n'est jamais comptée.
 
 ---
 

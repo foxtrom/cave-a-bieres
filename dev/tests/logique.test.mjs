@@ -45,6 +45,14 @@ test('RAPT Pill en option : décochée au premier lancement, cochée pour un rel
   assert.equal(lire({ raptActive: 'oui' }), false);
 });
 
+test('statistiques d’ouverture : comptées d’office, sauf refus explicite', () => {
+  assert.equal(donneesVides().reglages.statistiques, true);
+  const lire = (reglages) => normaliserDonnees({ version: 4, brassins: [], reglages }).reglages.statistiques;
+  assert.equal(lire({ theme: 'auto' }), true); // données d'avant la 2.0.3
+  assert.equal(lire({ statistiques: false }), false);
+  assert.equal(lire({ statistiques: 'non' }), true); // seul false vaut refus
+});
+
 /* ---------- Dates ---------- */
 
 test('dates : calculs sans décalage horaire', () => {

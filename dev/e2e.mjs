@@ -1787,6 +1787,73 @@ try {
     await attendreTexte('#vue', G.nom);
   });
 
+  await etape('Statistiques : sans jeton ni en local, rien n’est chargé ni proposé', async () => {
+    await page.goto(`${BASE}#/reglages`);
+    await attendreTexte('#vue', 'À propos');
+    assert.equal(await page.locator('input[data-reglage="statistiques"]').count(), 0);
+    assert.equal(await page.locator('script[src*="cloudflareinsights"]').count(), 0);
+  });
+
+  await etape('Statistiques : script Cloudflare à l’ouverture, une seule fois, case pour refuser', async () => {
+    // Navigateur à part, sans service worker : le module est servi avec un jeton d'essai et comme
+    // si l'appli était en ligne ; le script de Cloudflare est remplacé par un script vide (rien ne part).
+    const JETON = '0123456789abcdef0123456789abcdef';
+    const SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js';
+    const source = await readFile(join(copie, 'js', 'statistiques.js'), 'utf8');
+    const essai = source
+      .replace("export const JETON_STATISTIQUES = '';", `export const JETON_STATISTIQUES = '${JETON}';`)
+      .replace("adresse?.protocol === 'https:' && !HOTE_LOCAL.test(adresse.hostname ?? '')", 'true');
+    assert.ok(essai.includes(`'${JETON}'`) && !essai.includes('HOTE_LOCAL.test('), 'module des statistiques adapté pour l’essai');
+    const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'fr-FR', serviceWorkers: 'block' });
+    const appels = [];
+    await ctx.route('**/js/statistiques.js', (route) => route.fulfill({ body: essai, contentType: 'text/javascript; charset=utf-8' }));
+    await ctx.route('https://static.cloudflareinsights.com/**', (route) => {
+      appels.push(route.request().url());
+      return route.fulfill({ body: '', contentType: 'text/javascript' });
+    });
+    const p = await ctx.newPage();
+    const erreurs = [];
+    p.on('pageerror', (e) => erreurs.push(e.message));
+    const attendreAppels = async (n) => {
+      for (let i = 0; i < 50 && appels.length < n; i += 1) await p.waitForTimeout(100);
+      assert.equal(appels.length, n, 'nombre de chargements du script Cloudflare');
+    };
+    try {
+      const caseStat = p.locator('input[data-reglage="statistiques"]');
+      const balise = p.locator(`script[src="${SCRIPT}"]`);
+      // Première ouverture : comptée d'office, case cochée, jeton transmis, une mesure par ouverture
+      await p.goto(`${BASE}#/reglages`);
+      await caseStat.waitFor();
+      assert.equal(await caseStat.isChecked(), true);
+      await attendreAppels(1);
+      assert.equal(await balise.count(), 1);
+      assert.deepEqual(JSON.parse(await balise.getAttribute('data-cf-beacon')), { token: JETON, spa: false });
+      await caseStat.scrollIntoViewIfNeeded();
+      await p.screenshot({ path: join(captures, '56-statistiques.png') });
+      // Changement d'écran : pas de second chargement
+      await p.goto(`${BASE}#/`);
+      await p.goto(`${BASE}#/reglages`);
+      await caseStat.waitFor();
+      assert.equal(await balise.count(), 1);
+      // Refus : plus rien à l'ouverture suivante
+      await caseStat.uncheck();
+      await p.locator('#toast.visible', { hasText: 'Réglage enregistré' }).waitFor();
+      await p.waitForTimeout(300); // écriture dans IndexedDB
+      await p.reload();
+      await caseStat.waitFor();
+      assert.equal(await caseStat.isChecked(), false);
+      assert.equal(await balise.count(), 0);
+      assert.equal(appels.length, 1);
+      // Recochée : cette ouverture compte tout de suite
+      await caseStat.check();
+      await attendreAppels(2);
+      assert.equal(await balise.count(), 1);
+      assert.deepEqual(erreurs, []);
+    } finally {
+      await ctx.close();
+    }
+  });
+
   await etape('Manifeste et icônes accessibles', async () => {
     const manifeste = await (await page.request.get(`${BASE}manifest.webmanifest`)).json();
     assert.equal(manifeste.name, 'Brasserie Ensen');

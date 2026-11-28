@@ -13,6 +13,7 @@ import * as C from './capsules.js';
 import * as EM from './embouteillage.js';
 import * as S from './refermentation.js';
 import * as DH from './dryhop.js';
+import * as ST from './statistiques.js';
 import * as F from './fermentation.js';
 import { POLICES } from './polices.js';
 import { copieRelaisDue, creerSauvegarde, donneesVides, empreinteDonnees, lireSauvegarde, nomFichierSauvegarde, normaliserDonnees, rappelSauvegarde } from './donnees.js';
@@ -436,6 +437,12 @@ const GUIDE_RELAIS = 'https://github.com/foxtrom/cave-a-bieres#7-relais-rapt-pil
 /** RAPT Pill cochée dans les Réglages : suivi, notifications et copies passent par le relais. */
 const raptActive = () => etat.donnees.reglages.raptActive === true;
 const relaisConfigure = () => Boolean(raptActive() && etat.donnees.reglages.raptRelais && etat.donnees.reglages.raptCle);
+/** Statistiques d'ouverture (Cloudflare Web Analytics) : jeton réglé et appli en ligne. */
+const statistiquesProposees = () => ST.statistiquesProposees(location);
+/** Ouverture comptée, sauf si l'utilisateur l'a refusé dans Réglages › À propos. */
+function compterOuverture() {
+  if (statistiquesProposees() && etat.donnees.reglages.statistiques) ST.chargerStatistiques(document);
+}
 const AUCUNE_PILL = 'Le relais n’a encore reçu aucune mesure de Pill : vérifier le flux de données (Data Stream) dans RAPT Brew.';
 
 /**
@@ -3064,6 +3071,10 @@ function vueReglages() {
         <h3>À propos</h3>
         <p id="a-propos-marque">${texteAPropos()}</p>
         <p class="aide">Version <span id="version">…</span> · Stockage ${etat.persistant ? 'persistant' : 'standard'}</p>
+        ${statistiquesProposees()
+          ? html`<label class="case-a-cocher"><input type="checkbox" data-reglage="statistiques" ${r.statistiques ? 'checked' : ''}><span>Compter mes ouvertures de l’appli</span></label>
+        <p class="aide">Statistiques anonymes (Cloudflare Web Analytics) : seulement le nombre d’ouvertures, le pays et le type d’appareil, sans cookie ni identifiant. Aucune donnée de brassage n’est envoyée. Décoché : plus rien n’est compté dès la prochaine ouverture.</p>`
+          : ''}
       </section>
     </div>`,
     apres: () => {
@@ -4119,6 +4130,7 @@ function changerReglage(element) {
     erreurCopie = null;
     afficherEtatCopie();
   }
+  if (cle === 'statistiques') compterOuverture(); // recochée : cette ouverture compte
   sauver();
   if (cle === 'theme' || cle.startsWith('tri')) afficher();
   else {
@@ -4357,6 +4369,7 @@ async function demarrer() {
     toast('Les données enregistrées n’ont pas pu être lues. Rien ne sera écrasé : importer une sauvegarde pour repartir.', { duree: 0 });
   }
   enregistrerServiceWorker();
+  compterOuverture();
   planifierCopie(DELAI_COPIE_OUVERTURE);
   etat.persistant = await stockage.demanderPersistance();
 }

@@ -4,7 +4,7 @@
 // IMPORTANT : changer VERSION à chaque mise en ligne d'une modification,
 // sinon l'iPhone continuera d'utiliser l'ancienne copie.
 
-const VERSION = '2.0.2';
+const VERSION = '2.0.3';
 const CACHE = `ensen-${VERSION}`;
 
 const FICHIERS = [
@@ -32,6 +32,7 @@ const FICHIERS = [
   './js/polices.js',
   './js/recettes.js',
   './js/refermentation.js',
+  './js/statistiques.js',
   './js/ui.js',
   './fonts/JosefinSans-Light.ttf',
   './fonts/JosefinSans-LightItalic.ttf',

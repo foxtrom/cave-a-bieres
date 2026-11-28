@@ -30,6 +30,7 @@ export const REGLAGES_DEFAUT = {
   raptActive: false, // RAPT Pill utilisée : suivi, notifications et copies passent par le relais
   raptRelais: '', // adresse du relais Cloudflare vers l'API RAPT (voir relais-rapt/)
   raptCle: '', // clé d'accès du relais
+  statistiques: true, // compter les ouvertures de l'appli (anonyme, Cloudflare Web Analytics : statistiques.js)
 };
 
 export function donneesVides() {
@@ -73,6 +74,8 @@ function normaliserReglages(source) {
   // RAPT Pill : cochée d'office pour les données d'avant la 2.0 dont le relais était déjà réglé.
   if (source && !('raptActive' in lus)) reglages.raptActive = Boolean(lus.raptRelais || lus.raptCle);
   reglages.raptActive = reglages.raptActive === true;
+  // Statistiques : comptées sauf refus explicite (données d'avant la 2.0.3 comprises).
+  reglages.statistiques = reglages.statistiques !== false;
   return reglages;
 }
 

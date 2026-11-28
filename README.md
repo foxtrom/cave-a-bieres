@@ -323,14 +323,14 @@ Pour savoir combien de fois l'appli est ouverte, et d'où, sans rien demander au
 
 ### a) Obtenir le jeton (une seule fois)
 
-1. Tableau de bord Cloudflare (le même compte que le relais) → **Web Analytics** (dans **Analytics & Logs**, ou par la recherche du tableau de bord) → **Add a site**.
-2. Hostname : `foxtrom.github.io` (pour une copie de l'appli publiée ailleurs, son propre domaine) → **Done**.
+1. Tableau de bord Cloudflare (le même compte que le relais) → **Observability** › **Analytics** › **Web analytics** (libellés de novembre 2026) → **Add a site**.
+2. Hostname : `foxtrom.github.io` (pour une copie de l'appli publiée ailleurs, son propre domaine) → **Done**. Le message « This hostname does not belong to any website on your Cloudflare account » est normal : le site n'est pas chez Cloudflare, d'où le script.
 3. Cloudflare affiche un bout de code `<script … data-cf-beacon='{"token": "…"}'>`. Recopier la valeur de `token`, une suite de lettres et de chiffres. Ce jeton n'est pas secret : il apparaît dans toute page qui l'utilise.
 4. Le mettre dans `js/statistiques.js` (`JETON_STATISTIQUES = '…'`), incrémenter `VERSION` dans `sw.js`, publier.
 
 ### b) Lire les statistiques
 
-Cloudflare → **Web Analytics** → le site :
+Cloudflare → **Observability** › **Analytics** › **Web analytics** → le site :
 
 - **Visits** : à peu près le nombre d'ouvertures de l'appli ;
 - répartition par pays, appareil et navigateur ;

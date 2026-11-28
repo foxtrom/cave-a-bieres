@@ -1,5 +1,10 @@
 # Brasserie Ensen — consignes pour Claude
 
+## Langue : toujours en français
+
+- Tout ce que l'utilisateur lit s'écrit en français, sans exception : réponses et bilans de fin, points d'avancement entre les outils, questions, descriptions des commandes, messages de commit, commentaires du code.
+- Jamais d'anglais, même dans un long récapitulatif final ou après une reprise de session.
+
 ## Envoi sur GitHub : commit et push
 
 - Dépôt : https://github.com/foxtrom/cave-a-bieres. GitHub Pages publie la branche `main` sur https://foxtrom.github.io/cave-a-bieres/.

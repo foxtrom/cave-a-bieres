@@ -5,7 +5,7 @@ Application web personnelle pour suivre le stock de bières maison : combien de 
 - Fonctionne sur iPhone, installée sur l'écran d'accueil, **même sans réseau** (à la cave).
 - Aucun serveur à soi : les données restent dans le téléphone. La sauvegarde passe par un fichier exporté dans Fichiers ou iCloud Drive et, une fois le relais RAPT installé, par une copie automatique sur ce relais.
 - Hébergement gratuit sur GitHub Pages.
-- Statistiques d'utilisation facultatives et anonymes : nombre d'ouvertures, sans cookie ni identifiant, aucune donnée de brassage envoyée (section 8).
+- Statistiques d'utilisation anonymes : nombre d'ouvertures, sans cookie ni identifiant, aucune donnée de brassage envoyée (section 8).
 
 Le cahier des charges complet est dans [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md).
 
@@ -230,7 +230,7 @@ Node.js est nécessaire (déjà installé sur ce PC).
 | `js/naouri.js` | Silhouette du Puy de Naouri (étiquettes, en-tête, icône) |
 | `js/inventaire.js` | Stock : articles, unités, vérification d'une recette, déduction, liste de courses, import d'un tableau, catégories |
 | `js/fermentation.js` | Suivi RAPT Pill : mesures, densité initiale, degré, stabilité, courbes |
-| `js/statistiques.js` | Statistiques d'utilisation : Cloudflare Web Analytics, anonyme et facultatif (section 8) |
+| `js/statistiques.js` | Statistiques d'utilisation : Cloudflare Web Analytics, anonyme (section 8) |
 | `relais-rapt/worker.js` | Relais Cloudflare entre l'appli et RAPT (section 7), à copier dans Cloudflare |
 | `js/donnees.js` | Structure des données, réglages, fichier de sauvegarde, rappel d'export |
 | `js/db.js` | Enregistrement dans le téléphone (IndexedDB) |
@@ -338,9 +338,9 @@ Cloudflare → **Observability** › **Analytics** › **Web analytics** → le 
 
 ### c) À savoir
 
-- **Chaque utilisateur peut refuser d'être compté** dans **Réglages › À propos** : case « Compter mes ouvertures de l'appli », cochée d'office. Décochée, plus rien n'est envoyé dès l'ouverture suivante. La décocher sur son propre téléphone pour ne compter que les autres.
+- **Pas de case dans les Réglages** (depuis la 2.0.5) : le comptage est actif d'office pour tout le monde. Un refus enregistré avec la case des versions 2.0.3 et 2.0.4 reste respecté.
 - **Les chiffres sont un minimum** : sans réseau (à la cave), l'ouverture n'est pas comptée. Les bloqueurs de publicité ou de pisteurs peuvent aussi empêcher le comptage.
-- **Jeton vide** : rien n'est chargé et la case n'apparaît pas. Une copie sur l'ordinateur (`localhost`, tests) n'est jamais comptée.
+- **Jeton vide** : rien n'est chargé. Une copie sur l'ordinateur (`localhost`, tests) n'est jamais comptée.
 
 ---
 

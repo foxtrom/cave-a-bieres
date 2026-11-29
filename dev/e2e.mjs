@@ -1794,7 +1794,7 @@ try {
     assert.equal(await page.locator('script[src*="cloudflareinsights"]').count(), 0);
   });
 
-  await etape('Statistiques : script Cloudflare à l’ouverture, une seule fois, case pour refuser', async () => {
+  await etape('Statistiques : script Cloudflare à chaque ouverture, une seule fois, sans case dans les Réglages', async () => {
     // Navigateur à part, sans service worker : le module est servi avec un jeton d'essai (à la place du vrai) et comme
     // si l'appli était en ligne ; le script de Cloudflare est remplacé par un script vide (rien ne part).
     const JETON = '0123456789abcdef0123456789abcdef';
@@ -1819,34 +1819,25 @@ try {
       assert.equal(appels.length, n, 'nombre de chargements du script Cloudflare');
     };
     try {
-      const caseStat = p.locator('input[data-reglage="statistiques"]');
       const balise = p.locator(`script[src="${SCRIPT}"]`);
-      // Première ouverture : comptée d'office, case cochée, jeton transmis, une mesure par ouverture
+      // Première ouverture : comptée d'office, jeton transmis, une mesure par ouverture, aucune case
       await p.goto(`${BASE}#/reglages`);
-      await caseStat.waitFor();
-      assert.equal(await caseStat.isChecked(), true);
+      await p.locator('#a-propos-marque').waitFor();
+      assert.equal(await p.locator('input[data-reglage="statistiques"]').count(), 0, 'pas de case dans les Réglages');
       await attendreAppels(1);
       assert.equal(await balise.count(), 1);
       assert.deepEqual(JSON.parse(await balise.getAttribute('data-cf-beacon')), { token: JETON, spa: false });
       assert.equal(await balise.getAttribute('type'), 'module');
-      await caseStat.scrollIntoViewIfNeeded();
+      await p.locator('#a-propos-marque').scrollIntoViewIfNeeded();
       await p.screenshot({ path: join(captures, '56-statistiques.png') });
       // Changement d'écran : pas de second chargement
       await p.goto(`${BASE}#/`);
       await p.goto(`${BASE}#/reglages`);
-      await caseStat.waitFor();
+      await p.locator('#a-propos-marque').waitFor();
       assert.equal(await balise.count(), 1);
-      // Refus : plus rien à l'ouverture suivante
-      await caseStat.uncheck();
-      await p.locator('#toast.visible', { hasText: 'Réglage enregistré' }).waitFor();
-      await p.waitForTimeout(300); // écriture dans IndexedDB
-      await p.reload();
-      await caseStat.waitFor();
-      assert.equal(await caseStat.isChecked(), false);
-      assert.equal(await balise.count(), 0);
       assert.equal(appels.length, 1);
-      // Recochée : cette ouverture compte tout de suite
-      await caseStat.check();
+      // Nouvelle ouverture de l'appli : de nouveau comptée, une fois
+      await p.reload();
       await attendreAppels(2);
       assert.equal(await balise.count(), 1);
       assert.deepEqual(erreurs, []);

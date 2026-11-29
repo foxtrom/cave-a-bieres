@@ -439,7 +439,7 @@ const raptActive = () => etat.donnees.reglages.raptActive === true;
 const relaisConfigure = () => Boolean(raptActive() && etat.donnees.reglages.raptRelais && etat.donnees.reglages.raptCle);
 /** Statistiques d'ouverture (Cloudflare Web Analytics) : jeton réglé et appli en ligne. */
 const statistiquesProposees = () => ST.statistiquesProposees(location);
-/** Ouverture comptée, sauf si l'utilisateur l'a refusé dans Réglages › À propos. */
+/** Ouverture comptée d'office (pas de case dans les Réglages) ; un refus enregistré en 2.0.3 ou 2.0.4 reste respecté. */
 function compterOuverture() {
   if (statistiquesProposees() && etat.donnees.reglages.statistiques) ST.chargerStatistiques(document);
 }
@@ -3071,10 +3071,6 @@ function vueReglages() {
         <h3>À propos</h3>
         <p id="a-propos-marque">${texteAPropos()}</p>
         <p class="aide">Version <span id="version">…</span> · Stockage ${etat.persistant ? 'persistant' : 'standard'}</p>
-        ${statistiquesProposees()
-          ? html`<label class="case-a-cocher"><input type="checkbox" data-reglage="statistiques" ${r.statistiques ? 'checked' : ''}><span>Compter mes ouvertures de l’appli</span></label>
-        <p class="aide">Statistiques anonymes (Cloudflare Web Analytics) : seulement le nombre d’ouvertures, le pays et le type d’appareil, sans cookie ni identifiant. Aucune donnée de brassage n’est envoyée. Décoché : plus rien n’est compté dès la prochaine ouverture.</p>`
-          : ''}
       </section>
     </div>`,
     apres: () => {
@@ -4130,7 +4126,6 @@ function changerReglage(element) {
     erreurCopie = null;
     afficherEtatCopie();
   }
-  if (cle === 'statistiques') compterOuverture(); // recochée : cette ouverture compte
   sauver();
   if (cle === 'theme' || cle.startsWith('tri')) afficher();
   else {

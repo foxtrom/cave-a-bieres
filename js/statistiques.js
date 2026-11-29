@@ -3,13 +3,13 @@
 // Compte les ouvertures de l'appli, avec le pays, le type d'appareil et le navigateur.
 // Ni cookie, ni rien d'enregistré sur le téléphone, ni identifiant : une ouverture n'est
 // pas reliée à une personne. Aucune donnée de brassage n'est envoyée.
-// Chaque utilisateur peut refuser d'être compté (Réglages › À propos).
+// Actif d'office, sans case dans les Réglages (depuis la 2.0.5).
 // Mise en place : README, section 8.
 
 /**
  * Jeton du site, donné par Cloudflare (Web Analytics › Add a site).
  * Il n'est pas secret : il figure dans toute page qui l'utilise.
- * Vide : rien n'est chargé et la case « Compter mes ouvertures » n'apparaît pas.
+ * Vide : rien n'est chargé.
  */
 export const JETON_STATISTIQUES = '2d2513c728de49fa98608faa1dba4b55';
 

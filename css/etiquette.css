@@ -1,4 +1,4 @@
-/* Brasserie Ensen — design 2.0 « Étiquette » (version 2.1.0).
+/* Brasserie Ensen — design 2.0 « Étiquette » (version 2.1.0, étendu à toutes les pages en 2.1.1).
 
    L'appli reprend le langage de l'étiquette imprimée (js/etiquettes.js) :
    - en tête de la Cave, le paysage du Naouri au lever du soleil et la frise de petits sommets,
@@ -63,13 +63,17 @@
 .e-paysage .colline { fill: var(--e-entete); }
 
 /* Frise de petits sommets, deux couleurs en alternance (sable et soleil).
-   (« e-frise » est déjà le cycle du brassin, dans css/systeme.css.) */
-.e-sommets {
+   (« e-frise » est déjà le cycle du brassin, dans css/systeme.css.)
+   La même frise borde le bas des barres de titre des autres pages (plus bas). */
+.e-sommets,
+.barre-titre::after {
   height: 7px;
   margin-top: 6px;
-  background: repeating-linear-gradient(90deg, var(--e-lointain) 0 14px, var(--e-soleil-etiquette) 14px 28px);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 14px 7px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 14px 7px repeat-x;
+  /* Tuile de deux sommets (sable, soleil) ; « round » l'ajuste pour un nombre entier de sommets,
+     de la même façon pour la couleur et pour la découpe : pas de demi-sommet au bout */
+  background: linear-gradient(90deg, var(--e-lointain) 0 50%, var(--e-soleil-etiquette) 50% 100%) 0 0 / 28px 7px round no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7zM15.5 7 21 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 28px 7px round no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7zM15.5 7 21 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 28px 7px round no-repeat;
 }
 
 /* Nom lettré comme sur l'étiquette : « BRASSERIE » petit et très espacé, le nom en grand.
@@ -112,27 +116,17 @@
 /* Code du brassin : en Josefin espacée, comme au pied de l'étiquette (« IPA-26/11-2 ») */
 .e-code { font: 700 0.8125rem/1.3 var(--e-police-etiquette); letter-spacing: 0.12em; }
 
-/* ---------- Fiche : le bandeau du style sous la barre, précédé de la frise ---------- */
+/* ---------- Fiche : le bandeau du style, juste sous la frise de la barre ---------- */
 
-/* Pleine largeur, collé à la barre de titre : bande sombre avec la frise, puis la couleur du style */
+/* Pleine largeur, collé à la barre de titre (qui porte la frise) : la couleur du style */
 .e-fiche-tete { padding-top: 0; }
 .e-bandeau-style {
-  position: relative;
   margin: calc(-1 * var(--e-4)) calc(-1 * var(--e-4)) var(--e-3);
-  padding: calc(14px + 6px) var(--e-4) 7px;
-  background: linear-gradient(var(--e-entete) 0 14px, var(--style, var(--e-soleil-etiquette)) 14px);
+  padding: 6px var(--e-4) 7px;
+  background: var(--style, var(--e-soleil-etiquette));
   color: var(--e-encre);
   font: 400 1.375rem/1.3 var(--e-police-manuscrite);
   overflow-wrap: anywhere;
-}
-.e-bandeau-style::before {
-  content: "";
-  position: absolute;
-  inset: 4px 0 auto;
-  height: 7px;
-  background: repeating-linear-gradient(90deg, var(--style, var(--e-soleil-etiquette)) 0 14px, var(--e-lointain) 14px 28px);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 14px 7px repeat-x;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 14px 7px repeat-x;
 }
 .e-fiche-nom { font: 700 min(2rem, 44px)/1.1 var(--e-police-etiquette); letter-spacing: 0.01em; }
 
@@ -155,3 +149,46 @@
 
 .e-chiffre,
 .e-metrique dd b { font-family: var(--e-police-etiquette); }
+
+/* ---------- Barres de titre des autres pages : la frise sous le titre ---------- */
+
+/* La frise de la Cave, à la même place (marges de 16 px), sous chaque barre de titre */
+.barre-titre { position: relative; min-height: 64px; padding-bottom: 12px; }
+.barre-titre::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--e-4) 4px;
+  margin-top: 0;
+  pointer-events: none;
+}
+/* La Josefin se place haut dans sa ligne : 3 px de plus en haut l'alignent sur les liens de la barre */
+.barre-titre h1 { padding-top: 3px; font: 700 18px/1.2 var(--e-police-etiquette); letter-spacing: 0.02em; }
+
+/* ---------- Fenêtres coulissantes et petits intitulés ---------- */
+
+#feuille h2 { font: 700 min(1.375rem, 36px)/1.2 var(--e-police-etiquette); letter-spacing: 0.01em; }
+/* Intitulés de groupes (compteurs de bouteilles, répartition…) et « Recette » : sans capitales */
+legend { color: var(--e-texte); font: 700 0.9375rem/1.3 var(--e-police-etiquette); letter-spacing: 0.01em; text-transform: none; }
+.surtitre { font: 700 0.875rem/1.3 var(--e-police-etiquette); letter-spacing: 0.02em; text-transform: none; }
+
+/* ---------- Formulaire : le menu des styles porte la couleur du style choisi ---------- */
+
+/* Liseré à gauche, comme le bandeau de la carte ; la flèche du menu reste à droite */
+.e-formulaire select[name="style"] { padding-left: calc(14px + 8px); box-shadow: inset 8px 0 0 var(--style, var(--e-soleil-etiquette)); }
+
+/* ---------- Barre du bas : un petit sommet sur l'onglet actif ---------- */
+
+/* Posé sur le filet du haut, comme un sommet sur l'horizon, de la couleur de l'onglet */
+#onglets a { position: relative; }
+#onglets a.actif::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 16px;
+  height: 8px;
+  margin-left: -8px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}

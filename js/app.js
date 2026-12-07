@@ -19,7 +19,7 @@ import { POLICES } from './polices.js';
 import { copieRelaisDue, creerSauvegarde, donneesVides, empreinteDonnees, lireSauvegarde, nomFichierSauvegarde, normaliserDonnees, rappelSauvegarde } from './donnees.js';
 import * as stockage from './db.js';
 import { ICONES, PAYSAGE, confirmer, fermerFeuille, ouvrirFeuille, pluriel, toast } from './ui.js';
-import { SYMBOLES, badge, bandeauStyle, blocEtat, blocStock, carteBrassin, frise, metaBrassin, metriques, noteEditable } from './composants.js';
+import { SYMBOLES, badge, bandeauStyle, blocEtat, blocStock, carteBrassin, couleurStyle, frise, metaBrassin, metriques, noteEditable } from './composants.js';
 
 const etat = {
   donnees: donneesVides(),
@@ -1496,7 +1496,7 @@ function vueFormulaire(b) {
       <fieldset>
         <legend>Le brassin</legend>
         <label class="champ"><span class="libelle">Style</span>
-          <select name="style">${styles.map((s) => html`<option value="${s.code}" ${s.code === v.style ? 'selected' : ''}>${s.nom === s.code ? s.nom : `${s.nom} (${s.code})`}</option>`)}</select>
+          <select name="style" style="--style:${couleurStyle({ style: v.style })}">${styles.map((s) => html`<option value="${s.code}" ${s.code === v.style ? 'selected' : ''}>${s.nom === s.code ? s.nom : `${s.nom} (${s.code})`}</option>`)}</select>
         </label>
         <label class="champ"><span class="libelle">Nom de la bière</span>
           <input name="nom" value="${v.nom}" data-recette="${issu.nom ?? ''}" placeholder="Ex. Naouri IPA" autocomplete="off" autocapitalize="words">
@@ -1578,6 +1578,10 @@ function brancherFormulaire(b) {
     if (champCode.dataset.auto === '1') recalculerCode(form, b?.id);
   };
   form.elements.style.addEventListener('change', suivreCode);
+  // Couleur du style choisi (celle du bandeau de l'étiquette), au bord du menu
+  form.elements.style.addEventListener('change', () => {
+    form.elements.style.style.setProperty('--style', couleurStyle({ style: form.elements.style.value }));
+  });
   form.elements.dateBrassage.addEventListener('change', suivreCode);
   champCode.addEventListener('input', () => {
     champCode.dataset.auto = '0';

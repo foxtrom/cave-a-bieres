@@ -14,6 +14,7 @@ import * as EM from './embouteillage.js';
 import * as S from './refermentation.js';
 import * as DH from './dryhop.js';
 import * as ST from './statistiques.js';
+import { PALETTES, PALETTE_DEFAUT } from './palettes.js';
 import * as F from './fermentation.js';
 import { POLICES } from './polices.js';
 import { copieRelaisDue, creerSauvegarde, donneesVides, empreinteDonnees, lireSauvegarde, nomFichierSauvegarde, normaliserDonnees, rappelSauvegarde } from './donnees.js';
@@ -74,6 +75,31 @@ function appliquerTheme(theme) {
   } catch {
     /* navigation privée : sans importance */
   }
+  majCouleurBarre();
+}
+
+/** Couleurs de l'appli (css/palettes.css) : « Étiquette », celle de base, ne pose pas d'attribut. */
+function appliquerPalette(palette) {
+  const racine = document.documentElement;
+  if (palette && palette !== PALETTE_DEFAUT) racine.dataset.palette = palette;
+  else delete racine.dataset.palette;
+  try {
+    localStorage.setItem('ensen-palette', palette); // relu avant l'affichage, voir index.html
+  } catch {
+    /* navigation privée : sans importance */
+  }
+  majCouleurBarre();
+}
+
+function appliquerApparence(reglages) {
+  appliquerTheme(reglages.theme);
+  appliquerPalette(reglages.palette);
+}
+
+/** Barre du navigateur (Safari) à la couleur de l'en-tête : palette, clair ou sombre. */
+function majCouleurBarre() {
+  const couleur = getComputedStyle(document.documentElement).getPropertyValue('--e-entete').trim();
+  if (couleur) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', couleur);
 }
 
 /* ================================================================== */
@@ -3035,6 +3061,22 @@ function vueReglages() {
           )}
         </div>
         <p class="aide">« Auto » suit le réglage clair ou sombre de l’iPhone.</p>
+        <p class="libelle e-palettes-titre" id="titre-palettes">Couleurs</p>
+        <div class="e-palettes" role="radiogroup" aria-labelledby="titre-palettes">
+          ${PALETTES.map(
+            (p) => html`<label class="e-palette">
+              <input type="radio" name="palette" value="${p.id}" data-reglage="palette" ${r.palette === p.id ? 'checked' : ''}>
+              <span class="e-palette-apercu" data-palette="${p.id}" aria-hidden="true">
+                <span class="e-palette-ciel">${PAYSAGE}</span>
+                <span class="e-palette-bandeau"><span class="e-sommets"></span></span>
+                <span class="e-palette-page"><span class="e-palette-carte"></span><span class="e-palette-bouton"></span></span>
+              </span>
+              <span class="e-palette-nom">${p.nom}</span>
+              <span class="e-palette-desc">${p.description}</span>
+            </label>`,
+          )}
+        </div>
+        <p class="aide">Les bandeaux des styles et les étiquettes imprimées gardent leurs couleurs.</p>
       </section>
 
       <section class="bloc">
@@ -3940,7 +3982,7 @@ async function importer() {
     if (exporteLe) donnees.meta.derniereSauvegarde = exporteLe;
     etat.donnees = donnees;
     etat.lectureImpossible = false;
-    appliquerTheme(donnees.reglages.theme);
+    appliquerApparence(donnees.reglages);
     await sauver();
     afficher();
     toast(`Sauvegarde restaurée : ${pluriel(donnees.brassins.length, 'brassin')}.`);
@@ -4076,7 +4118,7 @@ async function restaurerCopie(bouton) {
   etat.donnees = donnees;
   etat.lectureImpossible = false;
   erreurCopie = null;
-  appliquerTheme(donnees.reglages.theme);
+  appliquerApparence(donnees.reglages);
   await sauver();
   afficher();
   toast(`Copie restaurée : ${pluriel(donnees.brassins.length, 'brassin')}.`);
@@ -4128,6 +4170,7 @@ function changerReglage(element) {
   reglages[cle] = valeur;
   if (cle === 'joursStabilite') majReperesStabilite(); // repères « FG stable » revus avec le nouveau nombre de jours
   if (cle === 'theme') appliquerTheme(valeur);
+  if (cle === 'palette') appliquerPalette(valeur);
   if (cle === 'raptActive') {
     // Configuration du relais, notifications et copies : montrées ou cachées sur place.
     for (const id of ['rapt-options', 'bloc-notifications']) {
@@ -4144,7 +4187,7 @@ function changerReglage(element) {
     afficherEtatCopie();
   }
   sauver();
-  if (cle === 'theme' || cle.startsWith('tri')) afficher();
+  if (cle === 'theme' || cle === 'palette' || cle.startsWith('tri')) afficher();
   else {
     // Nom ou devise : mis à jour sur place (titre de l'onglet, « À propos ») ; redessiner la page
     // pendant que le champ perd le focus ferait repartir un second « change ».
@@ -4371,7 +4414,9 @@ async function demarrer() {
     console.error(erreur);
     etat.lectureImpossible = true;
   }
-  appliquerTheme(etat.donnees.reglages.theme);
+  appliquerApparence(etat.donnees.reglages);
+  // Thème « Auto » : l'iPhone passe en sombre ou en clair, la barre de Safari suit l'en-tête.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', majCouleurBarre);
   // Repères « FG stable » d'après les mesures déjà reçues (règle ou réglage changés depuis la dernière ouverture).
   // Sucre de refermentation relié au stock, une fois (stock déjà ouvert : il est suivi comme le matériel).
   const sucre = etat.donnees.inventaire.initialise && I.initialiserSucre(etat.donnees.inventaire);

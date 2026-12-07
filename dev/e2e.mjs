@@ -425,6 +425,39 @@ try {
     await page.emulateMedia({ colorScheme: 'light' });
   });
 
+  await etape('Couleurs : palette « Source » choisie, gardée à la réouverture, en clair et en sombre, puis retour à « Étiquette »', async () => {
+    const fond = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const palette = () => page.evaluate(() => document.documentElement.dataset.palette);
+    await page.goto(`${BASE}#/reglages`);
+    assert.equal(await page.locator('.e-palette').count(), 6);
+    assert.equal(await page.locator('input[data-reglage="palette"][value="etiquette"]').isChecked(), true);
+    await page.click('.e-palette:has(input[value="source"])');
+    assert.equal(await palette(), 'source');
+    assert.equal(await page.evaluate(() => localStorage.getItem('ensen-palette')), 'source');
+    assert.equal(await fond(), 'rgb(233, 240, 239)'); // --e-fond de « Source » (#e9f0ef)
+    assert.equal(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content), '#12282c');
+    await page.locator('#titre-palettes').scrollIntoViewIfNeeded();
+    await capture('57-reglages-couleurs');
+    await page.reload();
+    await page.waitForSelector('.e-reglages');
+    assert.equal(await palette(), 'source'); // posée avant l'affichage (index.html)
+    assert.equal(await page.locator('input[data-reglage="palette"][value="source"]').isChecked(), true);
+    await page.goto(`${BASE}#/`);
+    await capture('58-cave-source');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    assert.equal(await fond(), 'rgb(13, 22, 23)'); // sombre de « Source » (#0d1617)
+    await capture('59-cave-source-sombre');
+    await page.goto(`${BASE}#/brassin/${Bb.code}`);
+    await capture('60-fiche-source-sombre');
+    await page.goto(`${BASE}#/reglages`);
+    await page.locator('#titre-palettes').scrollIntoViewIfNeeded();
+    await capture('61-reglages-couleurs-sombre');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.click('.e-palette:has(input[value="etiquette"])');
+    assert.equal(await palette(), undefined);
+    assert.equal(await fond(), 'rgb(244, 237, 225)'); // --e-fond d'« Étiquette » (#f4ede1)
+  });
+
   let fichierSauvegarde;
   await etape('Exporter : fichier JSON complet', async () => {
     await page.goto(`${BASE}#/reglages`);

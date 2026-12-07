@@ -1,0 +1,538 @@
+/* Brasserie Ensen — couleurs de l'appli au choix (Réglages › Apparence › Couleurs), depuis la 2.2.0.
+
+   Chaque palette redonne les jetons de couleur de css/systeme.css et css/etiquette.css, en clair
+   et en sombre ; tout le reste de l'appli suit. Contrastes vérifiés par dev/tests/palettes.test.mjs
+   (textes 7:1 sur les fonds, textes secondaires, liens et boutons 4,5:1 au moins).
+   Les bandeaux des styles et les étiquettes imprimées gardent leurs couleurs : on reconnaît
+   toujours une bière à sa couleur.
+
+   Le sélecteur [data-palette] vaut pour <html> (palette choisie, posée par js/app.js et, avant
+   l'affichage, par index.html) et pour les aperçus des Réglages, qui montrent chacun sa palette.
+   « Étiquette » est la palette de base : <html> ne porte pas d'attribut, son bloc ici ne sert
+   qu'à son aperçu (mêmes valeurs que css/systeme.css et css/etiquette.css, vérifié par les tests).
+   Le sombre est écrit deux fois (choix manuel, puis réglage de l'iPhone), comme dans css/systeme.css. */
+
+/* ---------- Étiquette : brun et cuivre, comme l’étiquette imprimée (celle par défaut) ---------- */
+
+[data-palette="etiquette"] {
+  --e-fond: #f4ede1;
+  --e-surface: #fffcf7;
+  --e-surface-2: #efe4d3;
+  --e-bordure: #e2d3be;
+  --e-texte: #30251e;
+  --e-texte-2: #6f6254;
+  --e-texte-3: #9b8d7b;
+  --e-cuivre: #a15814;
+  --e-cuivre-presse: #8a4a12;
+  --e-sur-cuivre: #ffffff;
+  --e-cuivre-doux: #f7e5d0;
+  --e-cuivre-texte: #8a4a12;
+  --e-segment-actif: #fffcf7;
+  --e-segment-texte: #a15814;
+  --e-message-fond: #2b2420;
+  --e-entete: #2b2420;
+  --e-entete-texte: #f7ecd9;
+  --e-entete-doux: #c7b49a;
+  --e-colline: #4a3b30;
+  --e-soleil: #94602b;
+  --e-ciel: #f4e3c1;
+  --e-lointain: #d8bb92;
+  --e-soleil-etiquette: #e9a24c;
+}
+[data-theme="sombre"][data-palette="etiquette"],
+[data-theme="sombre"] [data-palette="etiquette"] {
+  --e-fond: #17120e;
+  --e-surface: #211a15;
+  --e-surface-2: #3c3128;
+  --e-bordure: #3a3027;
+  --e-texte: #f4ebdf;
+  --e-texte-2: #b8aa97;
+  --e-texte-3: #8a7d6c;
+  --e-cuivre: #e9954d;
+  --e-cuivre-presse: #f2aa6a;
+  --e-sur-cuivre: #1e1007;
+  --e-cuivre-doux: #3a2717;
+  --e-cuivre-texte: #f1a766;
+  --e-segment-actif: #504236;
+  --e-segment-texte: #f1a766;
+  --e-message-fond: #4a3e34;
+  --e-entete: #221c17;
+  --e-entete-texte: #f7ecd9;
+  --e-entete-doux: #c7b49a;
+  --e-colline: #3a2f27;
+  --e-soleil: #7a4f25;
+  --e-ciel: #3d3128;
+  --e-lointain: #57463a;
+  --e-soleil-etiquette: #b5722f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"])[data-palette="etiquette"],
+  :root:not([data-theme="clair"]) [data-palette="etiquette"] {
+    --e-fond: #17120e;
+    --e-surface: #211a15;
+    --e-surface-2: #3c3128;
+    --e-bordure: #3a3027;
+    --e-texte: #f4ebdf;
+    --e-texte-2: #b8aa97;
+    --e-texte-3: #8a7d6c;
+    --e-cuivre: #e9954d;
+    --e-cuivre-presse: #f2aa6a;
+    --e-sur-cuivre: #1e1007;
+    --e-cuivre-doux: #3a2717;
+    --e-cuivre-texte: #f1a766;
+    --e-segment-actif: #504236;
+    --e-segment-texte: #f1a766;
+    --e-message-fond: #4a3e34;
+    --e-entete: #221c17;
+    --e-entete-texte: #f7ecd9;
+    --e-entete-doux: #c7b49a;
+    --e-colline: #3a2f27;
+    --e-soleil: #7a4f25;
+    --e-ciel: #3d3128;
+    --e-lointain: #57463a;
+    --e-soleil-etiquette: #b5722f;
+  }
+}
+
+/* ---------- Source : bleu-vert, comme une eau de source ---------- */
+
+[data-palette="source"] {
+  --e-fond: #e9f0ef;
+  --e-surface: #fbfdfd;
+  --e-surface-2: #dbe7e5;
+  --e-bordure: #c9dad7;
+  --e-texte: #13262a;
+  --e-texte-2: #4a6266;
+  --e-texte-3: #8ba2a4;
+  --e-cuivre: #0f6e78;
+  --e-cuivre-presse: #0b5961;
+  --e-sur-cuivre: #ffffff;
+  --e-cuivre-doux: #d5ebe9;
+  --e-cuivre-texte: #0b5961;
+  --e-segment-actif: #fbfdfd;
+  --e-segment-texte: #0f6e78;
+  --e-message-fond: #12282c;
+  --e-entete: #12282c;
+  --e-entete-texte: #e6f2f0;
+  --e-entete-doux: #9dbdbb;
+  --e-colline: #234146;
+  --e-soleil: #8a6a2c;
+  --e-ciel: #dcece9;
+  --e-lointain: #9fc6c1;
+  --e-soleil-etiquette: #e8b04a;
+}
+[data-theme="sombre"][data-palette="source"],
+[data-theme="sombre"] [data-palette="source"] {
+  --e-fond: #0d1617;
+  --e-surface: #142123;
+  --e-surface-2: #22373a;
+  --e-bordure: #223538;
+  --e-texte: #e4f0ee;
+  --e-texte-2: #9fb6b5;
+  --e-texte-3: #6f8789;
+  --e-cuivre: #4fc1c0;
+  --e-cuivre-presse: #74d1d0;
+  --e-sur-cuivre: #04201f;
+  --e-cuivre-doux: #123536;
+  --e-cuivre-texte: #6fd0cd;
+  --e-segment-actif: #2d4649;
+  --e-segment-texte: #6fd0cd;
+  --e-message-fond: #2a4144;
+  --e-entete: #0f1f22;
+  --e-entete-texte: #e6f2f0;
+  --e-entete-doux: #9dbdbb;
+  --e-colline: #1d3438;
+  --e-soleil: #7a6a3a;
+  --e-ciel: #22383b;
+  --e-lointain: #36575a;
+  --e-soleil-etiquette: #b98a36;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"])[data-palette="source"],
+  :root:not([data-theme="clair"]) [data-palette="source"] {
+    --e-fond: #0d1617;
+    --e-surface: #142123;
+    --e-surface-2: #22373a;
+    --e-bordure: #223538;
+    --e-texte: #e4f0ee;
+    --e-texte-2: #9fb6b5;
+    --e-texte-3: #6f8789;
+    --e-cuivre: #4fc1c0;
+    --e-cuivre-presse: #74d1d0;
+    --e-sur-cuivre: #04201f;
+    --e-cuivre-doux: #123536;
+    --e-cuivre-texte: #6fd0cd;
+    --e-segment-actif: #2d4649;
+    --e-segment-texte: #6fd0cd;
+    --e-message-fond: #2a4144;
+    --e-entete: #0f1f22;
+    --e-entete-texte: #e6f2f0;
+    --e-entete-doux: #9dbdbb;
+    --e-colline: #1d3438;
+    --e-soleil: #7a6a3a;
+    --e-ciel: #22383b;
+    --e-lointain: #36575a;
+    --e-soleil-etiquette: #b98a36;
+  }
+}
+
+/* ---------- Houblon : vert houblon, soleil d’or ---------- */
+
+[data-palette="houblon"] {
+  --e-fond: #eef1e6;
+  --e-surface: #fcfdf8;
+  --e-surface-2: #e2e8d5;
+  --e-bordure: #d2dbc2;
+  --e-texte: #1e2a17;
+  --e-texte-2: #536149;
+  --e-texte-3: #919c86;
+  --e-cuivre: #3d6b1f;
+  --e-cuivre-presse: #31581a;
+  --e-sur-cuivre: #ffffff;
+  --e-cuivre-doux: #e1ecd0;
+  --e-cuivre-texte: #31581a;
+  --e-segment-actif: #fcfdf8;
+  --e-segment-texte: #3d6b1f;
+  --e-message-fond: #1c2a18;
+  --e-entete: #1c2a18;
+  --e-entete-texte: #eef4e2;
+  --e-entete-doux: #adc09a;
+  --e-colline: #2f4427;
+  --e-soleil: #8a7a2a;
+  --e-ciel: #ecf0d2;
+  --e-lointain: #bccb92;
+  --e-soleil-etiquette: #e3c04a;
+}
+[data-theme="sombre"][data-palette="houblon"],
+[data-theme="sombre"] [data-palette="houblon"] {
+  --e-fond: #10150c;
+  --e-surface: #182013;
+  --e-surface-2: #2a3622;
+  --e-bordure: #27321f;
+  --e-texte: #ecf2e0;
+  --e-texte-2: #a9b79a;
+  --e-texte-3: #77856b;
+  --e-cuivre: #a3cf6a;
+  --e-cuivre-presse: #b8dc88;
+  --e-sur-cuivre: #142007;
+  --e-cuivre-doux: #26361a;
+  --e-cuivre-texte: #b4da82;
+  --e-segment-actif: #364530;
+  --e-segment-texte: #b4da82;
+  --e-message-fond: #2f3d28;
+  --e-entete: #141d10;
+  --e-entete-texte: #eef4e2;
+  --e-entete-doux: #adc09a;
+  --e-colline: #26361f;
+  --e-soleil: #6f6526;
+  --e-ciel: #2a3520;
+  --e-lointain: #445532;
+  --e-soleil-etiquette: #a98f35;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"])[data-palette="houblon"],
+  :root:not([data-theme="clair"]) [data-palette="houblon"] {
+    --e-fond: #10150c;
+    --e-surface: #182013;
+    --e-surface-2: #2a3622;
+    --e-bordure: #27321f;
+    --e-texte: #ecf2e0;
+    --e-texte-2: #a9b79a;
+    --e-texte-3: #77856b;
+    --e-cuivre: #a3cf6a;
+    --e-cuivre-presse: #b8dc88;
+    --e-sur-cuivre: #142007;
+    --e-cuivre-doux: #26361a;
+    --e-cuivre-texte: #b4da82;
+    --e-segment-actif: #364530;
+    --e-segment-texte: #b4da82;
+    --e-message-fond: #2f3d28;
+    --e-entete: #141d10;
+    --e-entete-texte: #eef4e2;
+    --e-entete-doux: #adc09a;
+    --e-colline: #26361f;
+    --e-soleil: #6f6526;
+    --e-ciel: #2a3520;
+    --e-lointain: #445532;
+    --e-soleil-etiquette: #a98f35;
+  }
+}
+
+/* ---------- Lavande : violet de Provence, soleil couchant ---------- */
+
+[data-palette="lavande"] {
+  --e-fond: #f0edf4;
+  --e-surface: #fdfcfe;
+  --e-surface-2: #e5dfed;
+  --e-bordure: #d8d0e3;
+  --e-texte: #241c2f;
+  --e-texte-2: #5f566c;
+  --e-texte-3: #9d94aa;
+  --e-cuivre: #6b4a9e;
+  --e-cuivre-presse: #583c84;
+  --e-sur-cuivre: #ffffff;
+  --e-cuivre-doux: #e9e0f5;
+  --e-cuivre-texte: #583c84;
+  --e-segment-actif: #fdfcfe;
+  --e-segment-texte: #6b4a9e;
+  --e-message-fond: #261d33;
+  --e-entete: #261d33;
+  --e-entete-texte: #f2ecf9;
+  --e-entete-doux: #bbaecd;
+  --e-colline: #3b2f4b;
+  --e-soleil: #8d5a3a;
+  --e-ciel: #efe3ee;
+  --e-lointain: #c4b2db;
+  --e-soleil-etiquette: #eea25b;
+}
+[data-theme="sombre"][data-palette="lavande"],
+[data-theme="sombre"] [data-palette="lavande"] {
+  --e-fond: #141019;
+  --e-surface: #1d1724;
+  --e-surface-2: #322a3d;
+  --e-bordure: #2f2739;
+  --e-texte: #f0eaf7;
+  --e-texte-2: #b3a8c2;
+  --e-texte-3: #82778f;
+  --e-cuivre: #bb9cf0;
+  --e-cuivre-presse: #cbb2f5;
+  --e-sur-cuivre: #1c0f30;
+  --e-cuivre-doux: #2e2342;
+  --e-cuivre-texte: #c8adf4;
+  --e-segment-actif: #40354e;
+  --e-segment-texte: #c8adf4;
+  --e-message-fond: #3a3047;
+  --e-entete: #1a1422;
+  --e-entete-texte: #f2ecf9;
+  --e-entete-doux: #bbaecd;
+  --e-colline: #2f2640;
+  --e-soleil: #7a4f39;
+  --e-ciel: #352a40;
+  --e-lointain: #54456a;
+  --e-soleil-etiquette: #b7773f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"])[data-palette="lavande"],
+  :root:not([data-theme="clair"]) [data-palette="lavande"] {
+    --e-fond: #141019;
+    --e-surface: #1d1724;
+    --e-surface-2: #322a3d;
+    --e-bordure: #2f2739;
+    --e-texte: #f0eaf7;
+    --e-texte-2: #b3a8c2;
+    --e-texte-3: #82778f;
+    --e-cuivre: #bb9cf0;
+    --e-cuivre-presse: #cbb2f5;
+    --e-sur-cuivre: #1c0f30;
+    --e-cuivre-doux: #2e2342;
+    --e-cuivre-texte: #c8adf4;
+    --e-segment-actif: #40354e;
+    --e-segment-texte: #c8adf4;
+    --e-message-fond: #3a3047;
+    --e-entete: #1a1422;
+    --e-entete-texte: #f2ecf9;
+    --e-entete-doux: #bbaecd;
+    --e-colline: #2f2640;
+    --e-soleil: #7a4f39;
+    --e-ciel: #352a40;
+    --e-lointain: #54456a;
+    --e-soleil-etiquette: #b7773f;
+  }
+}
+
+/* ---------- Framboise : rose, comme une bière aux fruits ---------- */
+
+[data-palette="framboise"] {
+  --e-fond: #f6edef;
+  --e-surface: #fffbfc;
+  --e-surface-2: #efe0e4;
+  --e-bordure: #e5d1d7;
+  --e-texte: #2c1a20;
+  --e-texte-2: #6b535d;
+  --e-texte-3: #a7919a;
+  --e-cuivre: #a3254f;
+  --e-cuivre-presse: #871d41;
+  --e-sur-cuivre: #ffffff;
+  --e-cuivre-doux: #f7e0e7;
+  --e-cuivre-texte: #871d41;
+  --e-segment-actif: #fffbfc;
+  --e-segment-texte: #a3254f;
+  --e-message-fond: #2b1720;
+  --e-entete: #2b1720;
+  --e-entete-texte: #fbecf0;
+  --e-entete-doux: #d2aebb;
+  --e-colline: #462633;
+  --e-soleil: #9a4a3a;
+  --e-ciel: #f8e2e2;
+  --e-lointain: #dcaab4;
+  --e-soleil-etiquette: #f0a15c;
+}
+[data-theme="sombre"][data-palette="framboise"],
+[data-theme="sombre"] [data-palette="framboise"] {
+  --e-fond: #170e11;
+  --e-surface: #21151a;
+  --e-surface-2: #3a2830;
+  --e-bordure: #36252c;
+  --e-texte: #f8eaee;
+  --e-texte-2: #c2a7b1;
+  --e-texte-3: #8f7680;
+  --e-cuivre: #f08aab;
+  --e-cuivre-presse: #f5a6bf;
+  --e-sur-cuivre: #2a0714;
+  --e-cuivre-doux: #3d1c28;
+  --e-cuivre-texte: #f59cb9;
+  --e-segment-actif: #4d3540;
+  --e-segment-texte: #f59cb9;
+  --e-message-fond: #47323b;
+  --e-entete: #1f1116;
+  --e-entete-texte: #fbecf0;
+  --e-entete-doux: #d2aebb;
+  --e-colline: #3a1f2a;
+  --e-soleil: #874233;
+  --e-ciel: #3e2830;
+  --e-lointain: #5f3e4a;
+  --e-soleil-etiquette: #bb7442;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"])[data-palette="framboise"],
+  :root:not([data-theme="clair"]) [data-palette="framboise"] {
+    --e-fond: #170e11;
+    --e-surface: #21151a;
+    --e-surface-2: #3a2830;
+    --e-bordure: #36252c;
+    --e-texte: #f8eaee;
+    --e-texte-2: #c2a7b1;
+    --e-texte-3: #8f7680;
+    --e-cuivre: #f08aab;
+    --e-cuivre-presse: #f5a6bf;
+    --e-sur-cuivre: #2a0714;
+    --e-cuivre-doux: #3d1c28;
+    --e-cuivre-texte: #f59cb9;
+    --e-segment-actif: #4d3540;
+    --e-segment-texte: #f59cb9;
+    --e-message-fond: #47323b;
+    --e-entete: #1f1116;
+    --e-entete-texte: #fbecf0;
+    --e-entete-doux: #d2aebb;
+    --e-colline: #3a1f2a;
+    --e-soleil: #874233;
+    --e-ciel: #3e2830;
+    --e-lointain: #5f3e4a;
+    --e-soleil-etiquette: #bb7442;
+  }
+}
+
+/* ---------- Stout : graphite et ambre ---------- */
+
+[data-palette="stout"] {
+  --e-fond: #eeeff0;
+  --e-surface: #ffffff;
+  --e-surface-2: #e3e5e8;
+  --e-bordure: #d4d7db;
+  --e-texte: #191c20;
+  --e-texte-2: #555c66;
+  --e-texte-3: #959ba3;
+  --e-cuivre: #9c5a00;
+  --e-cuivre-presse: #844c00;
+  --e-sur-cuivre: #ffffff;
+  --e-cuivre-doux: #f6e7cf;
+  --e-cuivre-texte: #7f4900;
+  --e-segment-actif: #ffffff;
+  --e-segment-texte: #9c5a00;
+  --e-message-fond: #1b1e22;
+  --e-entete: #1b1e22;
+  --e-entete-texte: #f1f2f4;
+  --e-entete-doux: #a9b0b9;
+  --e-colline: #2f343a;
+  --e-soleil: #7d5a22;
+  --e-ciel: #e4e7ea;
+  --e-lointain: #b3bac2;
+  --e-soleil-etiquette: #e6a238;
+}
+[data-theme="sombre"][data-palette="stout"],
+[data-theme="sombre"] [data-palette="stout"] {
+  --e-fond: #0f1113;
+  --e-surface: #181b1e;
+  --e-surface-2: #2b3035;
+  --e-bordure: #272b30;
+  --e-texte: #eef0f2;
+  --e-texte-2: #a8afb8;
+  --e-texte-3: #757c85;
+  --e-cuivre: #f0a83a;
+  --e-cuivre-presse: #f5bc62;
+  --e-sur-cuivre: #231400;
+  --e-cuivre-doux: #34270f;
+  --e-cuivre-texte: #f3b551;
+  --e-segment-actif: #3a4046;
+  --e-segment-texte: #f3b551;
+  --e-message-fond: #343a40;
+  --e-entete: #131518;
+  --e-entete-texte: #f1f2f4;
+  --e-entete-doux: #a9b0b9;
+  --e-colline: #262a2f;
+  --e-soleil: #6f5022;
+  --e-ciel: #2a2f35;
+  --e-lointain: #444b53;
+  --e-soleil-etiquette: #b07a2c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"])[data-palette="stout"],
+  :root:not([data-theme="clair"]) [data-palette="stout"] {
+    --e-fond: #0f1113;
+    --e-surface: #181b1e;
+    --e-surface-2: #2b3035;
+    --e-bordure: #272b30;
+    --e-texte: #eef0f2;
+    --e-texte-2: #a8afb8;
+    --e-texte-3: #757c85;
+    --e-cuivre: #f0a83a;
+    --e-cuivre-presse: #f5bc62;
+    --e-sur-cuivre: #231400;
+    --e-cuivre-doux: #34270f;
+    --e-cuivre-texte: #f3b551;
+    --e-segment-actif: #3a4046;
+    --e-segment-texte: #f3b551;
+    --e-message-fond: #343a40;
+    --e-entete: #131518;
+    --e-entete-texte: #f1f2f4;
+    --e-entete-doux: #a9b0b9;
+    --e-colline: #262a2f;
+    --e-soleil: #6f5022;
+    --e-ciel: #2a2f35;
+    --e-lointain: #444b53;
+    --e-soleil-etiquette: #b07a2c;
+  }
+}
+
+/* ---------- Choix dans les Réglages : un aperçu par palette ---------- */
+
+/* Chaque aperçu est l'appli en miniature, à ses couleurs : paysage et frise de l'en-tête,
+   puis la page avec une carte et le bouton principal. */
+.e-palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr)); gap: var(--e-2); margin: 0; }
+.e-palette {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--e-2) var(--e-2) 10px;
+  border: 1px solid var(--e-bordure);
+  border-radius: 14px;
+  background: var(--e-surface);
+  cursor: pointer;
+}
+.e-palette input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* Palette choisie : bord épais à la couleur d'accent, et coche après le nom (pas la couleur seule) */
+.e-palette:has(input:checked) { border-color: var(--e-cuivre); box-shadow: inset 0 0 0 1px var(--e-cuivre); }
+.e-palette:has(input:checked) .e-palette-nom::after { content: " ✓"; color: var(--e-cuivre); }
+.e-palette:has(input:focus-visible) { outline: 2px solid var(--e-cuivre); outline-offset: 2px; }
+.e-palette-apercu { display: grid; margin-bottom: 6px; overflow: hidden; border-radius: 9px; background: var(--e-fond); box-shadow: inset 0 0 0 1px var(--e-bordure); }
+.e-palette-ciel { display: block; height: 30px; }
+.e-palette-ciel .e-paysage { display: block; width: 100%; height: 100%; }
+.e-palette-bandeau { display: block; padding: 4px 6px 6px; background: var(--e-entete); }
+.e-palette-bandeau .e-sommets { display: block; margin-top: 0; }
+.e-palettes-titre { margin: var(--e-4) 0 var(--e-2); }
+.e-palette-page { display: flex; align-items: center; gap: 6px; padding: 8px; }
+.e-palette-carte { flex: 1; height: 12px; border-radius: 4px; background: var(--e-surface); box-shadow: inset 0 0 0 1px var(--e-bordure); }
+.e-palette-bouton { width: 28px; height: 12px; border-radius: 6px; background: var(--e-cuivre); }
+.e-palette-nom { color: var(--e-texte); font: 700 1rem/1.25 var(--e-police-etiquette); letter-spacing: 0.01em; }
+.e-palette-desc { color: var(--e-texte-2); font: 400 0.8125rem/1.35 var(--e-police); }

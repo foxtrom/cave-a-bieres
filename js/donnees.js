@@ -4,6 +4,7 @@
 import { normaliserBrassin } from './brassins.js';
 import { dateLocale, joursEntre } from './dates.js';
 import { inventaireVide, normaliserInventaire } from './inventaire.js';
+import { PALETTE_DEFAUT, paletteValide } from './palettes.js';
 
 /**
  * Version du format des données. À augmenter (avec une migration) si la structure change.
@@ -22,6 +23,7 @@ export const REGLAGES_DEFAUT = {
   nomBrasserie: 'Ma brasserie', // en haut de la Cave, sur les étiquettes, le PDF et la liste de courses
   devise: '', // sous le nom, facultative (ex. « Vence · brassée avec l'eau de la Foux »)
   theme: 'auto', // 'auto' | 'clair' | 'sombre'
+  palette: PALETTE_DEFAUT, // couleurs de l'appli (js/palettes.js, css/palettes.css)
   seuilStockBas: 6, // bouteilles
   gardeSemaines: 3, // durée de refermentation proposée pour un nouveau brassin
   joursStabilite: 3, // jours sans variation de densité (moins d'un point) pour juger la FG stable
@@ -76,6 +78,8 @@ function normaliserReglages(source) {
   reglages.raptActive = reglages.raptActive === true;
   // Statistiques : comptées sauf refus explicite (données d'avant la 2.0.3 comprises).
   reglages.statistiques = reglages.statistiques !== false;
+  // Couleurs : palette inconnue (supprimée, ou fichier modifié à la main) → celle par défaut.
+  if (!paletteValide(reglages.palette)) reglages.palette = PALETTE_DEFAUT;
   return reglages;
 }
 

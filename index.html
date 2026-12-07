@@ -22,11 +22,14 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/systeme.css">
   <link rel="stylesheet" href="css/etiquette.css">
+  <link rel="stylesheet" href="css/palettes.css">
   <script>
-    // Thème choisi à la main, appliqué avant l'affichage (pas d'éclair clair/sombre).
+    // Thème et couleurs choisis à la main, appliqués avant l'affichage (pas d'éclair d'une autre couleur).
     try {
       var theme = localStorage.getItem('ensen-theme');
       if (theme === 'clair' || theme === 'sombre') document.documentElement.dataset.theme = theme;
+      var palette = localStorage.getItem('ensen-palette');
+      if (palette && palette !== 'etiquette' && /^[a-z]+$/.test(palette)) document.documentElement.dataset.palette = palette;
     } catch (e) {}
   </script>
   <script type="module" src="js/app.js"></script>

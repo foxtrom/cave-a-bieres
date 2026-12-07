@@ -231,6 +231,7 @@ Node.js est nécessaire (déjà installé sur ce PC).
 | `css/app.css` | Apparence, thèmes clair et sombre |
 | `css/systeme.css` | Système de design : couleurs, espacements, composants (préfixe `e-`) |
 | `css/etiquette.css` | Design 2.0 « Étiquette » (2.1.0) : paysage du Naouri et frise en tête de la Cave, bandeau à la couleur du style, polices de l'étiquette |
+| `css/palettes.css` | Couleurs au choix (2.2.0) : six palettes, en clair et en sombre (Réglages › Apparence › Couleurs) |
 | `js/app.js` | Écrans, navigation et actions |
 | `js/brassins.js` | Règles métier : codes, stock, statut, garde, recherche, tri, contrôle des saisies |
 | `js/dryhop.js` | Dry hop : ajouts notés sur le brassin, saisie vérifiée, durée |
@@ -246,6 +247,7 @@ Node.js est nécessaire (déjà installé sur ce PC).
 | `js/inventaire.js` | Stock : articles, unités, vérification d'une recette, déduction, liste de courses, import d'un tableau, catégories |
 | `js/fermentation.js` | Suivi RAPT Pill : mesures, densité initiale, degré, stabilité, courbes |
 | `js/statistiques.js` | Statistiques d'utilisation : Cloudflare Web Analytics, anonyme (section 8) |
+| `js/palettes.js` | Liste des palettes proposées dans les Réglages (couleurs dans `css/palettes.css`) |
 | `relais-rapt/worker.js` | Relais Cloudflare entre l'appli et RAPT (section 7), à copier dans Cloudflare |
 | `js/donnees.js` | Structure des données, réglages, fichier de sauvegarde, rappel d'export |
 | `js/db.js` | Enregistrement dans le téléphone (IndexedDB) |

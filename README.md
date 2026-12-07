@@ -200,6 +200,19 @@ Une fois le relais installé (section 7) et réglé dans **Réglages → RAPT Pi
 
 Les données ne sont pas touchées par une mise à jour. Si le fichier `relais-rapt/worker.js` a changé, le recoller aussi dans Cloudflare (section 7 d).
 
+### Revenir à une version précédente
+
+Avant un gros changement, la version en ligne est gardée sur GitHub sous une étiquette (tag) et une branche du même nom. Ainsi, la **2.0.5**, dernière version avant le design 2.0, est gardée sous l'étiquette `v2.0.5` et la branche `version-2.0.5`.
+
+Pour y revenir :
+
+```
+git checkout main
+git checkout v2.0.5 -- .
+```
+
+Puis passer `VERSION` dans `sw.js` à un numéro plus récent que la version en ligne (par exemple `2.1.1`), commiter et pousser. L'iPhone propose alors la mise à jour, qui remet l'ancienne apparence. Les données ne bougent pas : le design 2.0 n'a pas changé leur format.
+
 ---
 
 ## 6. Pour l'ordinateur (essais et tests)
@@ -216,6 +229,8 @@ Node.js est nécessaire (déjà installé sur ce PC).
 |---|---|
 | `index.html` | Page unique de l'appli |
 | `css/app.css` | Apparence, thèmes clair et sombre |
+| `css/systeme.css` | Système de design : couleurs, espacements, composants (préfixe `e-`) |
+| `css/etiquette.css` | Design 2.0 « Étiquette » (2.1.0) : paysage du Naouri et frise en tête de la Cave, bandeau à la couleur du style, polices de l'étiquette |
 | `js/app.js` | Écrans, navigation et actions |
 | `js/brassins.js` | Règles métier : codes, stock, statut, garde, recherche, tri, contrôle des saisies |
 | `js/dryhop.js` | Dry hop : ajouts notés sur le brassin, saisie vérifiée, durée |

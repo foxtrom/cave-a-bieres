@@ -18,8 +18,8 @@ import * as F from './fermentation.js';
 import { POLICES } from './polices.js';
 import { copieRelaisDue, creerSauvegarde, donneesVides, empreinteDonnees, lireSauvegarde, nomFichierSauvegarde, normaliserDonnees, rappelSauvegarde } from './donnees.js';
 import * as stockage from './db.js';
-import { COLLINE, ICONES, confirmer, fermerFeuille, ouvrirFeuille, pluriel, toast } from './ui.js';
-import { SYMBOLES, badge, blocEtat, blocStock, carteBrassin, frise, metaBrassin, metriques, noteEditable } from './composants.js';
+import { ICONES, PAYSAGE, confirmer, fermerFeuille, ouvrirFeuille, pluriel, toast } from './ui.js';
+import { SYMBOLES, badge, bandeauStyle, blocEtat, blocStock, carteBrassin, frise, metaBrassin, metriques, noteEditable } from './composants.js';
 
 const etat = {
   donnees: donneesVides(),
@@ -186,11 +186,23 @@ function appliquerMarque(titreVue) {
 /** « À propos » des Réglages : le nom de la brasserie, et sa devise s'il y en a une. */
 const texteAPropos = () => html`${marque().nom}${marque().devise ? html`<br>${marque().devise}` : ''}`;
 
+/** Taille du lettrage d'après la longueur du nom : « ENSEN » en grand, un long nom plus petit et plus serré. */
+const longueurLettrage = (texte) => (texte.length <= 7 ? 'court' : texte.length <= 12 ? 'moyen' : texte.length <= 20 ? 'long' : 'tres-long');
+
+/**
+ * En-tête de la Cave, design 2.0 « Étiquette » : le haut de l'étiquette imprimée (paysage du
+ * Naouri, frise de petits sommets), puis le nom lettré comme sur l'étiquette (« BRASSERIE » en
+ * petit au-dessus d'« ENSEN », même règle : lettrageMarque). Le titre h1 garde le nom tel qu'il
+ * est réglé, pour les lecteurs d'écran ; le lettrage, décoratif, leur est caché.
+ */
 function enteteMarque(resume) {
   const { nom, devise } = marque();
+  const { petit, grand } = E.lettrageMarque(nom);
   return html`<div class="e-marque">
-    ${COLLINE}
-    <h1>${nom}</h1>
+    <div class="e-marque-paysage">${PAYSAGE}</div>
+    <div class="e-sommets" aria-hidden="true"></div>
+    <h1 class="e-cache">${nom}</h1>
+    <p class="e-lettrage" data-longueur="${longueurLettrage(grand)}" aria-hidden="true">${petit ? html`<span class="e-lettrage-petit">${petit}</span>` : ''}<span class="e-lettrage-grand">${grand}</span></p>
     ${devise ? html`<p class="e-marque-devise">${devise}</p>` : ''}
     ${resume ? html`<p class="e-marque-resume">${resume}</p>` : ''}
   </div>`;
@@ -365,6 +377,7 @@ function vueFiche(b) {
     entete: enteteBarre({ retour, titre: b.code, droite: html`<a href="${lienBrassin(b, '/modifier')}" class="lien-entete">Modifier</a>` }),
     contenu: html`<div class="e-fiche">
       <section class="e-fiche-tete">
+        ${bandeauStyle(b)}
         <h2 class="e-fiche-nom">${b.nom}</h2>
         ${metaBrassin(b, auj)}
         ${noteEditable(b.note)}

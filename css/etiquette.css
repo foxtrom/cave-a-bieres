@@ -1,0 +1,157 @@
+/* Brasserie Ensen — design 2.0 « Étiquette » (version 2.1.0).
+
+   L'appli reprend le langage de l'étiquette imprimée (js/etiquettes.js) :
+   - en tête de la Cave, le paysage du Naouri au lever du soleil et la frise de petits sommets,
+     puis le nom lettré en Josefin fine et espacée, comme sur la bouteille ;
+   - chaque brassin porte le bandeau à la couleur de son style, la même que sur son étiquette,
+     avec le nom du style en Courgette : on reconnaît une bière à sa couleur ;
+   - noms, codes, titres et chiffres en Josefin Sans ; le reste du texte garde la police de
+     l'iPhone (lisible, suit la taille du texte réglée sur le téléphone) ;
+   - formes plus franches (étiquette découpée) : petits rayons, pas d'ombre, filet fin.
+
+   Chargée après css/systeme.css, elle n'en change que l'apparence : mêmes classes, mêmes
+   jetons. Retour au design 1 : retirer son <link> dans index.html et sa ligne dans sw.js
+   (ou revenir à la version 2.0.5, gardée sur GitHub : étiquette v2.0.5). */
+
+/* ---------- Jetons ---------- */
+
+:root {
+  /* Polices de l'étiquette (dossier fonts/, disponibles hors ligne) */
+  --e-police-etiquette: "Ensen Josefin", var(--e-police);
+  --e-police-manuscrite: "Ensen Courgette", cursive;
+  /* Encre des bandeaux : le brun de l'étiquette, identique en clair et en sombre.
+     Sur les couleurs de style : 5,2:1 (ambrée) à 7,0:1 (soleil). */
+  --e-encre: #2b2420;
+  /* Paysage de l'en-tête : couleurs de l'étiquette */
+  --e-ciel: #f4e3c1;
+  --e-lointain: #d8bb92;
+  --e-soleil-etiquette: #e9a24c;
+  /* Formes franches, sans ombre */
+  --e-r-carte: 12px;
+  --e-r-champ: 12px;
+  --e-r-badge: 6px;
+  --e-ombre: none;
+}
+
+/* Sombre : le paysage passe au crépuscule (moins éblouissant la nuit), les bandeaux gardent
+   leurs couleurs vives, comme l'étiquette sur son fond brun. */
+:root[data-theme="sombre"] {
+  --e-ciel: #3d3128;
+  --e-lointain: #57463a;
+  --e-soleil-etiquette: #b5722f;
+  --e-ombre: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    --e-ciel: #3d3128;
+    --e-lointain: #57463a;
+    --e-soleil-etiquette: #b5722f;
+    --e-ombre: none;
+  }
+}
+
+/* ---------- En-tête de la Cave : le haut de l'étiquette ---------- */
+
+.e-marque { padding: 10px var(--e-4) var(--e-4); text-align: center; }
+/* Fenêtre du paysage : coins hauts arrondis, comme la fenêtre du cadre de l'étiquette */
+.e-marque-paysage { height: clamp(56px, 17vw, 96px); overflow: hidden; border-radius: 14px 14px 0 0; }
+.e-paysage { display: block; width: 100%; height: 100%; }
+.e-paysage .ciel { fill: var(--e-ciel); }
+.e-paysage .soleil { fill: var(--e-soleil-etiquette); }
+.e-paysage .lointain { fill: var(--e-lointain); }
+/* La colline a la couleur de l'en-tête : elle se fond dans le cadre sombre */
+.e-paysage .colline { fill: var(--e-entete); }
+
+/* Frise de petits sommets, deux couleurs en alternance (sable et soleil).
+   (« e-frise » est déjà le cycle du brassin, dans css/systeme.css.) */
+.e-sommets {
+  height: 7px;
+  margin-top: 6px;
+  background: repeating-linear-gradient(90deg, var(--e-lointain) 0 14px, var(--e-soleil-etiquette) 14px 28px);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 14px 7px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 14px 7px repeat-x;
+}
+
+/* Nom lettré comme sur l'étiquette : « BRASSERIE » petit et très espacé, le nom en grand.
+   L'espacement s'ajoute aussi après la dernière lettre : un retrait égal à gauche recentre. */
+.e-lettrage {
+  display: grid;
+  justify-items: center;
+  margin: 14px 0 0;
+  color: var(--e-entete-texte);
+  font-family: var(--e-police-etiquette);
+  font-weight: 300;
+  line-height: 1.05;
+}
+.e-lettrage-petit { font-size: 0.6875rem; letter-spacing: 0.52em; padding-left: 0.52em; }
+.e-lettrage-grand { max-width: 100%; font-size: 1.875rem; letter-spacing: 0.32em; padding-left: 0.32em; overflow-wrap: anywhere; text-wrap: balance; }
+/* Noms plus longs que « ENSEN » : plus petits et plus serrés, pour tenir sur l'iPhone */
+.e-lettrage[data-longueur="moyen"] .e-lettrage-grand { font-size: 1.4375rem; letter-spacing: 0.2em; padding-left: 0.2em; }
+.e-lettrage[data-longueur="long"] .e-lettrage-grand { font-size: 1.125rem; letter-spacing: 0.12em; padding-left: 0.12em; }
+.e-lettrage[data-longueur="tres-long"] .e-lettrage-grand { font-size: 0.9375rem; letter-spacing: 0.06em; padding-left: 0.06em; }
+.e-marque-devise { margin: 6px 0 0; color: var(--e-entete-doux); font: italic 300 min(0.9375rem, 24px)/1.3 var(--e-police-etiquette); }
+.e-marque-resume { margin: 12px 0 0; font: 700 min(0.9375rem, 24px)/1.3 var(--e-police-etiquette); letter-spacing: 0.03em; }
+
+/* ---------- Carte de brassin : un bandeau à la couleur du style ---------- */
+
+.e-carte { padding: 0 var(--e-4) 14px; overflow: hidden; }
+.e-carte-bandeau {
+  display: block;
+  margin: 0 calc(-1 * var(--e-4)) var(--e-3);
+  padding: 2px var(--e-4) 3px;
+  background: var(--style, var(--e-soleil-etiquette));
+  color: var(--e-encre);
+  font: 400 1.0625rem/1.35 var(--e-police-manuscrite);
+  overflow-wrap: anywhere;
+}
+/* Brassin terminé : bandeau éteint (couleur désaturée, même clarté : l'encre reste lisible) */
+.e-carte--terminee .e-carte-bandeau { filter: saturate(0.3); }
+.e-carte-nom { font: 700 1.3125rem/1.2 var(--e-police-etiquette); letter-spacing: 0.01em; }
+.e-carte-stock b { font: 700 2.375rem/1 var(--e-police-etiquette); letter-spacing: 0; }
+
+/* Code du brassin : en Josefin espacée, comme au pied de l'étiquette (« IPA-26/11-2 ») */
+.e-code { font: 700 0.8125rem/1.3 var(--e-police-etiquette); letter-spacing: 0.12em; }
+
+/* ---------- Fiche : le bandeau du style sous la barre, précédé de la frise ---------- */
+
+/* Pleine largeur, collé à la barre de titre : bande sombre avec la frise, puis la couleur du style */
+.e-fiche-tete { padding-top: 0; }
+.e-bandeau-style {
+  position: relative;
+  margin: calc(-1 * var(--e-4)) calc(-1 * var(--e-4)) var(--e-3);
+  padding: calc(14px + 6px) var(--e-4) 7px;
+  background: linear-gradient(var(--e-entete) 0 14px, var(--style, var(--e-soleil-etiquette)) 14px);
+  color: var(--e-encre);
+  font: 400 1.375rem/1.3 var(--e-police-manuscrite);
+  overflow-wrap: anywhere;
+}
+.e-bandeau-style::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0 auto;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, var(--style, var(--e-soleil-etiquette)) 0 14px, var(--e-lointain) 14px 28px);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 14px 7px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M1.5 7 7 0l5.5 7z'/%3E%3C/svg%3E") 0 0 / 14px 7px repeat-x;
+}
+.e-fiche-nom { font: 700 min(2rem, 44px)/1.1 var(--e-police-etiquette); letter-spacing: 0.01em; }
+
+/* ---------- Titres de section : en Josefin, sans capitales ---------- */
+
+.e-titre-section,
+.bloc h3,
+.e-fiche .bloc h3,
+.e-reglages .bloc h3,
+.e-etiquettes .bloc h3,
+#feuille h3 {
+  color: var(--e-texte);
+  font: 700 1.0625rem/1.3 var(--e-police-etiquette);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.e-formulaire legend { color: var(--e-texte); font: 700 1rem/1.3 var(--e-police-etiquette); letter-spacing: 0.01em; text-transform: none; }
+
+/* ---------- Chiffres mis en avant : en Josefin ---------- */
+
+.e-chiffre,
+.e-metrique dd b { font-family: var(--e-police-etiquette); }

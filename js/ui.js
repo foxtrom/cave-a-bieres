@@ -1,7 +1,7 @@
 // Composants d'interface : icônes, silhouette, messages, feuilles, confirmation.
 
 import { brut, html } from './outils.js';
-import { COLLINE as LIGNE_COLLINE, cheminSvg, crete } from './naouri.js';
+import { COLLINE as LIGNE_COLLINE, LOINTAIN, cheminSvg, crete } from './naouri.js';
 
 const icone = (traces) =>
   brut(
@@ -40,6 +40,20 @@ const SCENE = { largeur: 512, ySommet: 0, exageration: 1.5, yBas: 160 };
 export const COLLINE = brut(`<svg class="marque-colline" viewBox="30 -2 482 151" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
   <circle class="soleil" cx="331" cy="-8" r="56"/>
   <path class="colline" d="${cheminSvg(crete(DEPUIS_LE_PIED, SCENE))}"/>
+</svg>`);
+
+/**
+ * Design 2.0 « Étiquette » : le haut de l'étiquette imprimée, en bandeau panoramique pour
+ * l'en-tête de la Cave. Ciel sable, reliefs lointains, soleil levant et Puy de Naouri de la
+ * couleur de l'en-tête (il se fond dans le cadre sombre, comme sur l'étiquette). Le relief est
+ * aplati (exagération 0,72) pour tenir dans une bande de 1000 × 175 ; sur un écran plus large,
+ * le haut du ciel est coupé (slice), jamais la colline.
+ */
+export const PAYSAGE = brut(`<svg class="e-paysage" viewBox="0 0 1000 175" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <rect class="ciel" width="1000" height="175"/>
+  <circle class="soleil" cx="640" cy="64" r="50"/>
+  <path class="lointain" d="${cheminSvg(crete(LOINTAIN, { largeur: 1000, ySommet: 70, exageration: 1.1, yBas: 175 }))}"/>
+  <path class="colline" d="${cheminSvg(crete(LIGNE_COLLINE, { largeur: 1000, ySommet: 48, exageration: 0.72, yBas: 175 }))}"/>
 </svg>`);
 
 /** « 1 bouteille », « 3 bouteilles », « 0 bouteille ». */

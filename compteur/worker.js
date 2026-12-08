@@ -17,7 +17,8 @@
 //
 // Adresses :
 //   POST /vu            reçoit {"id": "…"} (texte brut, sans pré-vérification CORS)
-//   GET  /stats?cle=…   page des chiffres : appareils, actifs, nouveaux par mois
+//   GET  /stats?cle=…   page des chiffres : appareils, actifs, nouveaux par mois, et la liste
+//                       des appareils par leur numéro (le même que dans l'appli, Réglages › À propos)
 //   GET  /              état du compteur (en service, ou ce qui manque)
 // La table « visiteurs » se crée d'elle-même au premier appel.
 
@@ -49,6 +50,11 @@ const LIRE_CHIFFRES = `SELECT COUNT(*) AS total,
 
 const LIRE_PAR_MOIS = `SELECT substr(premier, 1, 7) AS mois, COUNT(*) AS nouveaux
   FROM visiteurs GROUP BY mois ORDER BY mois DESC LIMIT 12`;
+
+// Numéro d'un appareil : les 8 premiers caractères de son identifiant, en capitales (comme dans l'appli).
+const APPAREILS_AFFICHES = 200;
+const LIRE_APPAREILS = `SELECT upper(substr(id, 1, 8)) AS numero, premier, dernier, jours
+  FROM visiteurs ORDER BY dernier DESC, premier DESC, id LIMIT ${APPAREILS_AFFICHES}`;
 
 /** Jour au format AAAA-MM-JJ, à l'heure de Monaco. */
 export const jourDe = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: FUSEAU }).format(date);
@@ -106,13 +112,22 @@ function nomDuMois(mois) {
   return nom.charAt(0).toUpperCase() + nom.slice(1);
 }
 
-/** Lit les chiffres du jour : total, actifs, nouveaux, et nouveaux appareils par mois. */
+/** Lit les chiffres du jour : total, actifs, nouveaux, nouveaux appareils par mois, et les appareils récents. */
 export async function lireChiffres(db, maintenant = new Date()) {
   await preparerBase(db);
   const ilYa = (jours) => jourDe(new Date(maintenant.getTime() - jours * JOUR));
   const chiffres = await db.prepare(LIRE_CHIFFRES).bind(jourDe(maintenant), ilYa(6), ilYa(29)).first();
-  const { results } = await db.prepare(LIRE_PAR_MOIS).all();
-  return { ...chiffres, parMois: results ?? [] };
+  const { results: parMois } = await db.prepare(LIRE_PAR_MOIS).all();
+  const { results: appareils } = await db.prepare(LIRE_APPAREILS).all();
+  return { ...chiffres, parMois: parMois ?? [], appareils: appareils ?? [] };
+}
+
+/** Jour AAAA-MM-JJ lisible : « Aujourd’hui », « 8 déc. », « 20 sept. 2025 » (l'année seulement si ce n'est pas la même). */
+function jourLisible(jour, aujourdhui) {
+  if (jour === aujourdhui) return 'Aujourd’hui';
+  const [annee, mois, quantieme] = jour.split('-').map(Number);
+  const options = { day: 'numeric', month: 'short', timeZone: 'UTC', ...(jour.slice(0, 4) !== aujourdhui.slice(0, 4) && { year: 'numeric' }) };
+  return new Intl.DateTimeFormat('fr-FR', options).format(new Date(Date.UTC(annee, mois - 1, quantieme)));
 }
 
 function pageChiffres(chiffres, maintenant) {
@@ -121,6 +136,13 @@ function pageChiffres(chiffres, maintenant) {
     ? chiffres.parMois.map((m) => ligne(nomDuMois(m.mois), m.nouveaux)).join('')
     : '<tr><td colspan="2">Aucun appareil pour l’instant.</td></tr>';
   const heure = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: FUSEAU }).format(maintenant);
+  const aujourdhui = jourDe(maintenant);
+  const appareils = chiffres.appareils.length
+    ? chiffres.appareils.map((a) => `<tr><th scope="row">${String(a.numero).replace(/[^0-9A-F]/g, '')}</th><td>${jourLisible(a.premier, aujourdhui)}</td><td>${jourLisible(a.dernier, aujourdhui)}</td><td>${nombre(a.jours)}</td></tr>`).join('')
+    : '<tr><td colspan="4">Aucun appareil pour l’instant.</td></tr>';
+  const limite = Number(chiffres.total) > chiffres.appareils.length
+    ? `<p class="note">Les ${nombre(chiffres.appareils.length)} appareils venus le plus récemment.</p>`
+    : '';
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -141,13 +163,19 @@ function pageChiffres(chiffres, maintenant) {
   th, td { padding: .6rem 0; border-bottom: 1px solid var(--trait); text-align: left; font-weight: 400; }
   td { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   td[colspan] { text-align: left; font-weight: 400; color: var(--doux); }
+  .appareils { font-size: .9rem; }
+  .appareils thead th { color: var(--doux); font-size: .8rem; padding-top: 0; }
+  .appareils thead th:not(:first-child) { padding-left: .75rem; }
+  .appareils th[scope="row"] { font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .appareils td { text-align: left; font-weight: 400; white-space: nowrap; padding-left: .75rem; }
+  .appareils td:last-child, .appareils thead th:last-child { text-align: right; font-weight: 600; }
   .note { margin-top: 2.25rem; color: var(--doux); font-size: .9rem; }
 </style>
 </head>
 <body>
 <main>
 <h1>Utilisateurs de l’appli</h1>
-<p class="total"><strong>${nombre(chiffres.total)}</strong> appareils ont ouvert l’appli depuis la mise en service du compteur.</p>
+<p class="total"><strong>${nombre(chiffres.total)}</strong> ${Number(chiffres.total) > 1 ? 'appareils ont' : 'appareil a'} ouvert l’appli depuis la mise en service du compteur.</p>
 <h2>Appareils actifs</h2>
 <table>
 ${ligne('Aujourd’hui', chiffres.aujourdhui)}
@@ -164,7 +192,15 @@ ${ligne('Ces 30 derniers jours', chiffres.nouveauxMois)}
 <table>
 ${mois}
 </table>
-<p class="note">Un appareil est un téléphone ou un ordinateur où l’appli a été ouverte, avec du réseau. Il compte une seule fois, même s’il ouvre l’appli tous les jours. Chiffres du ${heure}.</p>
+<h2>Appareils</h2>
+<table class="appareils">
+<thead><tr><th scope="col">Numéro</th><th scope="col">Premier jour</th><th scope="col">Dernier jour</th><th scope="col">Jours</th></tr></thead>
+<tbody>
+${appareils}
+</tbody>
+</table>
+${limite}
+<p class="note">Un appareil est un téléphone ou un ordinateur où l’appli a été ouverte, avec du réseau. Il compte une seule fois, même s’il ouvre l’appli tous les jours. Son numéro se lit dans l’appli, Réglages › À propos. Chiffres du ${heure}.</p>
 </main>
 </body>
 </html>`;

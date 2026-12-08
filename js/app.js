@@ -3037,6 +3037,7 @@ const LONGUEUR_DEVISE_MAX = 80;
 function vueReglages() {
   const r = etat.donnees.reglages;
   const { derniereSauvegarde } = etat.donnees.meta;
+  const numeroAppareil = ST.numeroAppareilEnregistre(); // compteur d'utilisateurs : vide si l'appareil n'est pas compté
   const themes = [
     ['auto', 'Auto'],
     ['clair', 'Clair'],
@@ -3134,6 +3135,7 @@ function vueReglages() {
         <h3>À propos</h3>
         <p id="a-propos-marque">${texteAPropos()}</p>
         <p class="aide">Version <span id="version">…</span> · Stockage ${etat.persistant ? 'persistant' : 'standard'}</p>
+        ${numeroAppareil ? html`<p class="aide" id="numero-appareil">Numéro anonyme de cet appareil : <b>${numeroAppareil}</b>. Il sert seulement à compter les utilisateurs de l’appli.</p>` : ''}
       </section>
     </div>`,
     apres: () => {
@@ -4425,12 +4427,12 @@ async function demarrer() {
   // Sucre de refermentation relié au stock, une fois (stock déjà ouvert : il est suivi comme le matériel).
   const sucre = etat.donnees.inventaire.initialise && I.initialiserSucre(etat.donnees.inventaire);
   if (!etat.lectureImpossible && (majReperesStabilite() || sucre)) sauver();
+  compterOuverture(); // avant l'affichage : le numéro de l'appareil est tiré à temps pour les Réglages
   afficher();
   if (etat.lectureImpossible) {
     toast('Les données enregistrées n’ont pas pu être lues. Rien ne sera écrasé : importer une sauvegarde pour repartir.', { duree: 0 });
   }
   enregistrerServiceWorker();
-  compterOuverture();
   planifierCopie(DELAI_COPIE_OUVERTURE);
   etat.persistant = await stockage.demanderPersistance();
 }

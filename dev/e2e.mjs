@@ -1826,6 +1826,7 @@ try {
     assert.equal(await page.locator('input[data-reglage="statistiques"]').count(), 0);
     assert.equal(await page.locator('script[src*="cloudflareinsights"]').count(), 0);
     assert.equal(await page.evaluate(() => localStorage.getItem('ensen-appareil')), null, 'aucun identifiant d’appareil tiré');
+    assert.equal(await page.locator('#numero-appareil').count(), 0, 'pas de numéro d’appareil dans À propos');
   });
 
   await etape('Statistiques : script Cloudflare à chaque ouverture, appareil signalé une fois par jour, sans case dans les Réglages', async () => {
@@ -1888,6 +1889,8 @@ try {
       const { id } = JSON.parse(premier.corps);
       assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
       assert.equal(await lire('ensen-appareil'), id);
+      // Son numéro, dans Réglages › À propos dès la première ouverture : le même que sur la page des chiffres
+      assert.equal(await p.locator('#numero-appareil b').textContent(), id.slice(0, 8).toUpperCase());
       await attendreJourNote();
       assert.match(await lire('ensen-appareil-vu'), /^\d{4}-\d{2}-\d{2}$/);
       await p.locator('#a-propos-marque').scrollIntoViewIfNeeded();

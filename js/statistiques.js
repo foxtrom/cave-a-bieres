@@ -76,6 +76,19 @@ export function jourLocal(date = new Date()) {
   return `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}`;
 }
 
+/** Numéro de l'appareil, comme sur la page des chiffres du compteur : 8 premiers caractères de l'identifiant, en capitales. */
+export const numeroAppareil = (id) => String(id ?? '').slice(0, 8).toUpperCase();
+
+/** Numéro de cet appareil s'il a déjà un identifiant (jamais tiré pour l'occasion), sinon ''. */
+export function numeroAppareilEnregistre(stockage = globalThis.localStorage) {
+  try {
+    const id = stockage.getItem(CLE_APPAREIL);
+    return ID_VALIDE.test(id ?? '') ? numeroAppareil(id) : '';
+  } catch {
+    return '';
+  }
+}
+
 /** Identifiant anonyme de l'appareil, tiré au hasard la première fois puis gardé. */
 export function identifiantAppareil(stockage, tirer = () => crypto.randomUUID()) {
   let id = stockage.getItem(CLE_APPAREIL);

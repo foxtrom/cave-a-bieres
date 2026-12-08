@@ -88,8 +88,9 @@ test('compteur : page des chiffres protégée par CLE_STATS', async () => {
   assert.equal(page.headers.get('Referrer-Policy'), 'no-referrer');
   const html = await page.text();
   assert.match(html, /<html lang="fr">/);
-  assert.match(html, /<strong>0<\/strong> appareils/);
-  assert.match(html, /Aucun appareil pour l’instant/);
+  assert.match(html, /<strong>0<\/strong> appareil a ouvert/);
+  assert.match(html, /<td colspan="2">Aucun appareil pour l’instant/); // par mois
+  assert.match(html, /<td colspan="4">Aucun appareil pour l’instant/); // liste des appareils
 });
 
 test('compteur : chiffres du jour, des 7 et 30 derniers jours, et par mois', async () => {
@@ -102,14 +103,44 @@ test('compteur : chiffres du jour, des 7 et 30 derniers jours, et par mois', asy
   ajouter.run('d'.repeat(32), '2026-09-20', '2026-11-02', 2); // ancien, inactif depuis plus de 30 jours
   const maintenant = new Date('2026-12-08T10:00:00Z');
   const chiffres = await lireChiffres(db, maintenant);
-  assert.deepEqual({ ...chiffres, parMois: undefined }, {
-    total: 4, aujourdhui: 2, semaine: 2, mois: 3, nouveauxSemaine: 2, nouveauxMois: 3, revenus: 3, parMois: undefined,
-  });
-  assert.deepEqual(chiffres.parMois, [{ mois: '2026-12', nouveaux: 2 }, { mois: '2026-11', nouveaux: 1 }, { mois: '2026-09', nouveaux: 1 }]);
+  const { parMois, appareils, ...totaux } = chiffres;
+  assert.deepEqual(totaux, { total: 4, aujourdhui: 2, semaine: 2, mois: 3, nouveauxSemaine: 2, nouveauxMois: 3, revenus: 3 });
+  assert.deepEqual(parMois, [{ mois: '2026-12', nouveaux: 2 }, { mois: '2026-11', nouveaux: 1 }, { mois: '2026-09', nouveaux: 1 }]);
+  // Appareils, du plus récemment venu au plus ancien, avec leur numéro (le même que dans l'appli)
+  assert.deepEqual(appareils, [
+    { numero: 'AAAAAAAA', premier: '2026-12-08', dernier: '2026-12-08', jours: 1 },
+    { numero: 'BBBBBBBB', premier: '2026-12-03', dernier: '2026-12-08', jours: 4 },
+    { numero: 'CCCCCCCC', premier: '2026-11-15', dernier: '2026-12-01', jours: 6 },
+    { numero: 'DDDDDDDD', premier: '2026-09-20', dernier: '2026-11-02', jours: 2 },
+  ]);
   const html = await (await appeler({ DB: db, CLE_STATS: CLE }, `/stats?cle=${CLE}`)).text();
-  assert.match(html, /<strong>4<\/strong> appareils/);
+  assert.match(html, /<strong>4<\/strong> appareils ont ouvert/);
   assert.match(html, /Décembre 2026<\/th><td>2</);
   assert.match(html, /Septembre 2026<\/th><td>1</);
+  assert.match(html, /<th scope="row">AAAAAAAA<\/th><td>Aujourd’hui<\/td><td>Aujourd’hui<\/td><td>1<\/td>/);
+  assert.match(html, /<th scope="row">DDDDDDDD<\/th><td>20 sept\.<\/td><td>2 nov\.<\/td><td>2<\/td>/);
+  assert.doesNotMatch(html, /venus le plus récemment/);
+});
+
+test('compteur : liste limitée aux 200 appareils les plus récents, année affichée si elle diffère', async () => {
+  const db = d1();
+  await lireChiffres(db);
+  const ajouter = db.base.prepare('INSERT INTO visiteurs (id, premier, dernier, jours) VALUES (?, ?, ?, 1)');
+  ajouter.run('e'.repeat(32), '2025-09-20', '2025-10-01');
+  for (let i = 0; i < 200; i += 1) ajouter.run(`${i.toString(16).padStart(8, '0')}${'f'.repeat(24)}`, '2026-12-01', '2026-12-02');
+  const chiffres = await lireChiffres(db, new Date('2026-12-08T10:00:00Z'));
+  assert.equal(chiffres.total, 201);
+  assert.equal(chiffres.appareils.length, 200);
+  assert.ok(!chiffres.appareils.some((a) => a.numero === 'EEEEEEEE'), 'le plus ancien n’est pas listé');
+  const html = await (await appeler({ DB: db, CLE_STATS: CLE }, `/stats?cle=${CLE}`)).text();
+  assert.match(html, /Les 200 appareils venus le plus récemment/);
+  // Un seul appareil, venu l'an dernier : « 1 appareil a ouvert », dates avec l'année
+  const seul = d1();
+  await lireChiffres(seul);
+  seul.base.prepare("INSERT INTO visiteurs VALUES ('0a1b2c3d4e5f60718293a4b5c6d7e8f9', '2025-09-20', '2025-10-01', 3)").run();
+  const page = await (await appeler({ DB: seul, CLE_STATS: CLE }, `/stats?cle=${CLE}`)).text();
+  assert.match(page, /<strong>1<\/strong> appareil a ouvert/);
+  assert.match(page, /<th scope="row">0A1B2C3D<\/th><td>20 sept\. 2025<\/td><td>1 oct\. 2025<\/td><td>3<\/td>/);
 });
 
 test('compteur : jours à l’heure de Monaco', () => {

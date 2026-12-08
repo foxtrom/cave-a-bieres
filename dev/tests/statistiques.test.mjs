@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ADRESSE_COMPTEUR, CLE_APPAREIL, CLE_APPAREIL_VU, JETON_STATISTIQUES, SCRIPT_STATISTIQUES, adresseCompteurValide,
-  chargerStatistiques, compterAppareil, enLigne, identifiantAppareil, jetonValide, jourLocal, statistiquesProposees,
+  chargerStatistiques, compterAppareil, enLigne, identifiantAppareil, jetonValide, jourLocal, numeroAppareil,
+  numeroAppareilEnregistre, statistiquesProposees,
 } from '../../js/statistiques.js';
 
 const JETON = '0123456789abcdef0123456789abcdef';
@@ -130,6 +131,19 @@ test('compteur d’appareils : un envoi par jour, noté seulement une fois reçu
   // Stockage indisponible (navigation privée) : aucune erreur
   const casse = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => {} };
   assert.equal(await compterAppareil({ stockage: casse, envoyer, adresse: COMPTEUR, maintenant: lundi }), false);
+});
+
+test('compteur d’appareils : numéro affiché dans les Réglages, le même que sur la page des chiffres', () => {
+  assert.equal(numeroAppareil('3b241101-e2bb-4255-8caf-4136c566a962'), '3B241101');
+  // Pas encore d'identifiant (copie locale, comptage refusé) : rien à afficher, et aucun n'est tiré pour l'occasion
+  const vide = fauxStockage();
+  assert.equal(numeroAppareilEnregistre(vide), '');
+  assert.equal(vide.getItem(CLE_APPAREIL), null);
+  assert.equal(numeroAppareilEnregistre(fauxStockage({ [CLE_APPAREIL]: '<rien>' })), '');
+  const stockage = fauxStockage();
+  const id = identifiantAppareil(stockage);
+  assert.equal(numeroAppareilEnregistre(stockage), id.slice(0, 8).toUpperCase());
+  assert.equal(numeroAppareilEnregistre({ getItem: () => { throw new Error('SecurityError'); } }), '');
 });
 
 test('compteur d’appareils : jour local', () => {

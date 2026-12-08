@@ -395,7 +395,9 @@ Mise en place, une seule fois (tableau de bord Cloudflare, le même compte que l
 
 7. Mettre l'adresse du Worker dans `js/statistiques.js` (`ADRESSE_COMPTEUR = 'https://compteur-….workers.dev'`, sans chemin), incrémenter `VERSION` dans `sw.js`, publier. Tant que l'adresse est vide, rien n'est envoyé.
 
-**Lire les chiffres** : `https://compteur-….workers.dev/stats?cle=<CLE_STATS>` (à garder dans les favoris). La page donne le nombre total d'appareils, les appareils actifs aujourd'hui, sur 7 et sur 30 jours, ceux qui sont revenus, et les nouveaux appareils par mois.
+**Lire les chiffres** : `https://compteur-….workers.dev/stats?cle=<CLE_STATS>` (à garder dans les favoris). La page donne le nombre total d'appareils, les appareils actifs aujourd'hui, sur 7 et sur 30 jours, ceux qui sont revenus, les nouveaux appareils par mois, puis la liste des appareils (les 200 venus le plus récemment) avec leur premier et leur dernier jour.
+
+**Reconnaître un appareil** : chacun a un numéro de 8 caractères, par exemple `3B241101`. L'appli l'affiche tout en bas des Réglages (À propos) et la page des chiffres le reprend dans sa liste.
 
 À savoir :
 

@@ -476,11 +476,15 @@ const GUIDE_RELAIS = 'https://github.com/foxtrom/cave-a-bieres#7-relais-rapt-pil
 /** RAPT Pill cochée dans les Réglages : suivi, notifications et copies passent par le relais. */
 const raptActive = () => etat.donnees.reglages.raptActive === true;
 const relaisConfigure = () => Boolean(raptActive() && etat.donnees.reglages.raptRelais && etat.donnees.reglages.raptCle);
-/** Statistiques d'ouverture (Cloudflare Web Analytics) : jeton réglé et appli en ligne. */
-const statistiquesProposees = () => ST.statistiquesProposees(location);
-/** Ouverture comptée d'office (pas de case dans les Réglages) ; un refus enregistré en 2.0.3 ou 2.0.4 reste respecté. */
+/**
+ * Ouverture comptée d'office (pas de case dans les Réglages) ; un refus enregistré en 2.0.3 ou 2.0.4 reste respecté.
+ * Cloudflare Web Analytics compte l'ouverture, le compteur d'appareils l'utilisateur (une fois par jour).
+ * Jamais pour une copie sur l'ordinateur (localhost, tests).
+ */
 function compterOuverture() {
-  if (statistiquesProposees() && etat.donnees.reglages.statistiques) ST.chargerStatistiques(document);
+  if (!ST.enLigne(location) || !etat.donnees.reglages.statistiques) return;
+  ST.chargerStatistiques(document);
+  ST.compterAppareil();
 }
 const AUCUNE_PILL = 'Le relais n’a encore reçu aucune mesure de Pill : vérifier le flux de données (Data Stream) dans RAPT Brew.';
 

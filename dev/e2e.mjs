@@ -1825,21 +1825,31 @@ try {
     await attendreTexte('#vue', 'À propos');
     assert.equal(await page.locator('input[data-reglage="statistiques"]').count(), 0);
     assert.equal(await page.locator('script[src*="cloudflareinsights"]').count(), 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem('ensen-appareil')), null, 'aucun identifiant d’appareil tiré');
   });
 
-  await etape('Statistiques : script Cloudflare à chaque ouverture, une seule fois, sans case dans les Réglages', async () => {
-    // Navigateur à part, sans service worker : le module est servi avec un jeton d'essai (à la place du vrai) et comme
-    // si l'appli était en ligne ; le script de Cloudflare est remplacé par un script vide (rien ne part).
+  await etape('Statistiques : script Cloudflare à chaque ouverture, appareil signalé une fois par jour, sans case dans les Réglages', async () => {
+    // Navigateur à part, sans service worker : le module est servi avec un jeton et un compteur d'essai (à la place
+    // des vrais) et comme si l'appli était en ligne ; le script de Cloudflare est remplacé par un script vide et le
+    // compteur d'appareils par une réponse simulée (rien ne part).
     const JETON = '0123456789abcdef0123456789abcdef';
     const SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js';
+    const COMPTEUR = 'https://compteur.essai.test';
     const source = await readFile(join(copie, 'js', 'statistiques.js'), 'utf8');
     const essai = source
       .replace(/export const JETON_STATISTIQUES = '[^']*';/, `export const JETON_STATISTIQUES = '${JETON}';`)
+      .replace(/export const ADRESSE_COMPTEUR = '[^']*';/, `export const ADRESSE_COMPTEUR = '${COMPTEUR}';`)
       .replace("adresse?.protocol === 'https:' && !HOTE_LOCAL.test(adresse.hostname ?? '')", 'true');
-    assert.ok(essai.includes(`'${JETON}'`) && !essai.includes('HOTE_LOCAL.test('), 'module des statistiques adapté pour l’essai');
+    assert.ok(essai.includes(`'${JETON}'`) && essai.includes(`'${COMPTEUR}'`) && !essai.includes('HOTE_LOCAL.test('), 'module des statistiques adapté pour l’essai');
     const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'fr-FR', serviceWorkers: 'block' });
     const appels = [];
+    const signalements = [];
     await ctx.route('**/js/statistiques.js', (route) => route.fulfill({ body: essai, contentType: 'text/javascript; charset=utf-8' }));
+    await ctx.route(`${COMPTEUR}/**`, (route) => {
+      const requete = route.request();
+      signalements.push({ url: requete.url(), methode: requete.method(), type: requete.headers()['content-type'], corps: requete.postData() });
+      return route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*' } });
+    });
     await ctx.route('https://static.cloudflareinsights.com/**', (route) => {
       appels.push(route.request().url());
       return route.fulfill({ body: '', contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }); // chargé en module : CORS
@@ -1851,6 +1861,14 @@ try {
       for (let i = 0; i < 50 && appels.length < n; i += 1) await p.waitForTimeout(100);
       assert.equal(appels.length, n, 'nombre de chargements du script Cloudflare');
     };
+    const attendreSignalements = async (n) => {
+      for (let i = 0; i < 50 && signalements.length < n; i += 1) await p.waitForTimeout(100);
+      assert.equal(signalements.length, n, 'nombre de signalements au compteur d’appareils');
+    };
+    const lire = (cle) => p.evaluate((c) => localStorage.getItem(c), cle);
+    const attendreJourNote = async () => {
+      for (let i = 0; i < 50 && !(await lire('ensen-appareil-vu')); i += 1) await p.waitForTimeout(100);
+    };
     try {
       const balise = p.locator(`script[src="${SCRIPT}"]`);
       // Première ouverture : comptée d'office, jeton transmis, une mesure par ouverture, aucune case
@@ -1861,6 +1879,17 @@ try {
       assert.equal(await balise.count(), 1);
       assert.deepEqual(JSON.parse(await balise.getAttribute('data-cf-beacon')), { token: JETON, spa: false });
       assert.equal(await balise.getAttribute('type'), 'module');
+      // Compteur d'appareils : un signalement, identifiant anonyme gardé sur l'appareil
+      await attendreSignalements(1);
+      const [premier] = signalements;
+      assert.equal(premier.url, `${COMPTEUR}/vu`);
+      assert.equal(premier.methode, 'POST');
+      assert.match(premier.type, /^text\/plain/);
+      const { id } = JSON.parse(premier.corps);
+      assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      assert.equal(await lire('ensen-appareil'), id);
+      await attendreJourNote();
+      assert.match(await lire('ensen-appareil-vu'), /^\d{4}-\d{2}-\d{2}$/);
       await p.locator('#a-propos-marque').scrollIntoViewIfNeeded();
       await p.screenshot({ path: join(captures, '56-statistiques.png') });
       // Changement d'écran : pas de second chargement
@@ -1869,10 +1898,17 @@ try {
       await p.locator('#a-propos-marque').waitFor();
       assert.equal(await balise.count(), 1);
       assert.equal(appels.length, 1);
-      // Nouvelle ouverture de l'appli : de nouveau comptée, une fois
+      // Nouvelle ouverture de l'appli : de nouveau comptée, une fois ; l'appareil, déjà signalé ce jour, ne l'est pas
       await p.reload();
       await attendreAppels(2);
       assert.equal(await balise.count(), 1);
+      await p.waitForTimeout(300);
+      assert.equal(signalements.length, 1, 'un seul signalement par jour');
+      // Le lendemain (jour noté effacé) : de nouveau signalé, avec le même identifiant
+      await p.evaluate(() => localStorage.removeItem('ensen-appareil-vu'));
+      await p.reload();
+      await attendreSignalements(2);
+      assert.equal(JSON.parse(signalements[1].corps).id, id);
       assert.deepEqual(erreurs, []);
     } finally {
       await ctx.close();

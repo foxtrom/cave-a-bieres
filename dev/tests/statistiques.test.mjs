@@ -1,7 +1,10 @@
-// Statistiques d'utilisation (Cloudflare Web Analytics) : quand le compteur est proposé, et son chargement.
+// Statistiques d'utilisation : Cloudflare Web Analytics (quand il est proposé, son chargement) et compteur d'appareils.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { JETON_STATISTIQUES, SCRIPT_STATISTIQUES, chargerStatistiques, jetonValide, statistiquesProposees } from '../../js/statistiques.js';
+import {
+  ADRESSE_COMPTEUR, CLE_APPAREIL, CLE_APPAREIL_VU, JETON_STATISTIQUES, SCRIPT_STATISTIQUES, adresseCompteurValide,
+  chargerStatistiques, compterAppareil, enLigne, identifiantAppareil, jetonValide, jourLocal, statistiquesProposees,
+} from '../../js/statistiques.js';
 
 const JETON = '0123456789abcdef0123456789abcdef';
 const adresse = (url) => new URL(url);
@@ -49,4 +52,87 @@ test('statistiques : script Cloudflare ajouté une seule fois, une mesure par ou
   assert.equal(script.src, SCRIPT_STATISTIQUES);
   assert.equal(script.type, 'module');
   assert.deepEqual(JSON.parse(script.attributs['data-cf-beacon']), { token: JETON, spa: false });
+});
+
+/* ---------- Compteur d'appareils (utilisateurs uniques) ---------- */
+
+/** localStorage réduit à getItem / setItem. */
+function fauxStockage(initial = {}) {
+  const valeurs = new Map(Object.entries(initial));
+  return { valeurs, getItem: (cle) => (valeurs.has(cle) ? valeurs.get(cle) : null), setItem: (cle, valeur) => valeurs.set(cle, String(valeur)) };
+}
+
+const COMPTEUR = 'https://compteur.exemple.workers.dev';
+
+test('compteur d’appareils : en ligne seulement, adresse vide tant que le Worker n’existe pas', () => {
+  assert.equal(enLigne(adresse('https://foxtrom.github.io/cave-a-bieres/')), true);
+  for (const url of ['http://localhost:8765/ensen/', 'https://127.0.0.1/', 'http://foxtrom.github.io/']) assert.equal(enLigne(adresse(url)), false, url);
+  assert.equal(ADRESSE_COMPTEUR === '' || adresseCompteurValide(ADRESSE_COMPTEUR), true, 'adresse du compteur bien formée');
+  assert.equal(adresseCompteurValide(COMPTEUR), true);
+  assert.equal(adresseCompteurValide(`${COMPTEUR}/`), true);
+  for (const mauvaise of ['', null, 'compteur.exemple.workers.dev', `http://compteur.exemple.workers.dev`, `${COMPTEUR}/vu`, `${COMPTEUR}/?cle=x`]) {
+    assert.equal(adresseCompteurValide(mauvaise), false, String(mauvaise));
+  }
+});
+
+test('compteur d’appareils : identifiant tiré une fois puis gardé', () => {
+  const stockage = fauxStockage();
+  const id = identifiantAppareil(stockage);
+  assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(stockage.getItem(CLE_APPAREIL), id);
+  assert.equal(identifiantAppareil(stockage), id);
+  // Valeur abîmée : remplacée
+  const abime = fauxStockage({ [CLE_APPAREIL]: '<rien>' });
+  assert.notEqual(identifiantAppareil(abime), '<rien>');
+});
+
+test('compteur d’appareils : un envoi par jour, noté seulement une fois reçu', async () => {
+  const stockage = fauxStockage();
+  const envois = [];
+  let enLigneReseau = false;
+  const envoyer = async (url, options) => {
+    envois.push({ url, ...options });
+    if (!enLigneReseau) throw new TypeError('Failed to fetch');
+    return { ok: true, status: 204 };
+  };
+  const lundi = new Date(2026, 11, 7, 9, 0);
+  const compter = (maintenant) => compterAppareil({ stockage, envoyer, adresse: COMPTEUR, maintenant });
+  // Pas d'adresse : rien
+  assert.equal(await compterAppareil({ stockage, envoyer, adresse: '', maintenant: lundi }), false);
+  assert.equal(envois.length, 0);
+  // Sans réseau : tenté, pas noté
+  assert.equal(await compter(lundi), false);
+  assert.equal(envois.length, 1);
+  assert.equal(stockage.getItem(CLE_APPAREIL_VU), null);
+  // Réseau revenu : envoyé et noté
+  enLigneReseau = true;
+  assert.equal(await compter(new Date(2026, 11, 7, 18, 0)), true);
+  assert.equal(envois.length, 2);
+  const [, envoi] = envois;
+  assert.equal(envoi.url, `${COMPTEUR}/vu`);
+  assert.equal(envoi.method, 'POST');
+  assert.equal(envoi.headers['Content-Type'], 'text/plain;charset=UTF-8');
+  assert.equal(envoi.credentials, 'omit');
+  assert.equal(envoi.keepalive, true);
+  assert.deepEqual(JSON.parse(envoi.body), { id: stockage.getItem(CLE_APPAREIL) });
+  assert.equal(stockage.getItem(CLE_APPAREIL_VU), '2026-12-07');
+  // Même jour : plus rien
+  assert.equal(await compter(new Date(2026, 11, 7, 23, 59)), false);
+  assert.equal(envois.length, 2);
+  // Lendemain : de nouveau, même identifiant
+  assert.equal(await compter(new Date(2026, 11, 8, 7, 0)), true);
+  assert.equal(envois.length, 3);
+  assert.equal(JSON.parse(envois[2].body).id, JSON.parse(envoi.body).id);
+  // Réponse en erreur : pas noté
+  const autre = fauxStockage();
+  assert.equal(await compterAppareil({ stockage: autre, envoyer: async () => ({ ok: false, status: 503 }), adresse: COMPTEUR, maintenant: lundi }), false);
+  assert.equal(autre.getItem(CLE_APPAREIL_VU), null);
+  // Stockage indisponible (navigation privée) : aucune erreur
+  const casse = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => {} };
+  assert.equal(await compterAppareil({ stockage: casse, envoyer, adresse: COMPTEUR, maintenant: lundi }), false);
+});
+
+test('compteur d’appareils : jour local', () => {
+  assert.equal(jourLocal(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+  assert.equal(jourLocal(new Date(2026, 11, 31, 0, 0)), '2026-12-31');
 });

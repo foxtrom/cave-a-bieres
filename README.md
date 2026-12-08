@@ -5,7 +5,7 @@ Application web personnelle pour suivre le stock de bières maison : combien de 
 - Fonctionne sur iPhone, installée sur l'écran d'accueil, **même sans réseau** (à la cave).
 - Aucun serveur à soi : les données restent dans le téléphone. La sauvegarde passe par un fichier exporté dans Fichiers ou iCloud Drive et, une fois le relais RAPT installé, par une copie automatique sur ce relais.
 - Hébergement gratuit sur GitHub Pages.
-- Statistiques d'utilisation anonymes : nombre d'ouvertures et d'appareils, sans cookie ni donnée personnelle, aucune donnée de brassage envoyée (section 8).
+- Statistiques d'utilisation : nombre d'ouvertures et d'appareils, avec le lieu approximatif, le type d'appareil, la version de l'appli et le nom de la brasserie ; sans cookie, aucune donnée de brassage envoyée (section 8).
 
 Le cahier des charges complet est dans [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md).
 
@@ -246,7 +246,7 @@ Node.js est nécessaire (déjà installé sur ce PC).
 | `js/naouri.js` | Silhouette du Puy de Naouri (étiquettes, en-tête, icône) |
 | `js/inventaire.js` | Stock : articles, unités, vérification d'une recette, déduction, liste de courses, import d'un tableau, catégories |
 | `js/fermentation.js` | Suivi RAPT Pill : mesures, densité initiale, degré, stabilité, courbes |
-| `js/statistiques.js` | Statistiques d'utilisation : Cloudflare Web Analytics et compteur d'appareils, anonymes (section 8) |
+| `js/statistiques.js` | Statistiques d'utilisation : Cloudflare Web Analytics et compteur d'appareils (section 8) |
 | `js/palettes.js` | Liste des palettes proposées dans les Réglages (couleurs dans `css/palettes.css`) |
 | `relais-rapt/worker.js` | Relais Cloudflare entre l'appli et RAPT (section 7), à copier dans Cloudflare |
 | `compteur/worker.js` | Compteur d'appareils (utilisateurs uniques, section 8 d), à copier dans Cloudflare |
@@ -369,9 +369,15 @@ Cloudflare → **Observability** › **Analytics** › **Web analytics** → le 
 
 Web Analytics ne sait pas reconnaître une personne. Le compteur, un petit Worker Cloudflare avec une base D1 (gratuits), donne le nombre d'**appareils** qui utilisent l'appli :
 
-- à sa première ouverture, l'appli tire au hasard un identifiant anonyme (`ensen-appareil`), gardé sur le téléphone, hors des copies de sauvegarde ;
-- elle l'envoie au compteur **au plus une fois par jour**, et seulement avec du réseau ;
-- le compteur garde l'identifiant, le jour de la première venue, celui de la dernière et le nombre de jours d'utilisation. Ni nom, ni adresse IP, ni donnée de brassage.
+- à sa première ouverture, l'appli tire au hasard un identifiant (`ensen-appareil`), gardé sur le téléphone, hors des copies de sauvegarde ;
+- elle l'envoie au compteur **au plus une fois par jour**, seulement avec du réseau, et de nouveau le même jour si une information ci-dessous change (après une mise à jour, par exemple) ;
+- le compteur garde l'identifiant, le jour de la première venue, celui de la dernière et le nombre de jours d'utilisation ;
+- avec, pour chaque appareil, les dernières informations reçues :
+  - **lieu** (pays, région, ville) et **réseau** (opérateur), que Cloudflare déduit de la connexion. La ville est approximative : souvent celle de l'opérateur ;
+  - **appareil** (iPhone, iPad, Android, ordinateur), son système et son navigateur, et pour Chrome ou Edge le modèle ;
+  - **appli** : version, nom de la brasserie (Réglages), langue, couleurs choisies, installée sur l'écran d'accueil ou ouverte dans le navigateur.
+
+L'adresse IP n'est pas enregistrée, et aucune donnée de brassage n'est envoyée. Avec le nom de la brasserie et la ville, un appareil n'est plus anonyme : la page des chiffres reste protégée par `CLE_STATS`.
 
 Mise en place, une seule fois (tableau de bord Cloudflare, le même compte que le relais, libellés de décembre 2026) :
 
@@ -395,7 +401,7 @@ Mise en place, une seule fois (tableau de bord Cloudflare, le même compte que l
 
 7. Mettre l'adresse du Worker dans `js/statistiques.js` (`ADRESSE_COMPTEUR = 'https://compteur-….workers.dev'`, sans chemin), incrémenter `VERSION` dans `sw.js`, publier. Tant que l'adresse est vide, rien n'est envoyé.
 
-**Lire les chiffres** : `https://compteur-….workers.dev/stats?cle=<CLE_STATS>` (à garder dans les favoris). La page donne le nombre total d'appareils, les appareils actifs aujourd'hui, sur 7 et sur 30 jours, ceux qui sont revenus, les nouveaux appareils par mois, puis la liste des appareils (les 200 venus le plus récemment) avec leur premier et leur dernier jour.
+**Lire les chiffres** : `https://compteur-….workers.dev/stats?cle=<CLE_STATS>` (à garder dans les favoris). La page donne le nombre total d'appareils, les appareils actifs aujourd'hui, sur 7 et sur 30 jours, ceux qui sont revenus, la répartition par pays, par appareil et par version de l'appli, les nouveaux appareils par mois, puis la fiche de chaque appareil (les 200 venus le plus récemment) : brasserie, lieu, réseau, appareil, appli, premier et dernier jour. Un appareil compté avant la 2.2.4 affiche « Pas encore connu » jusqu'à sa prochaine ouverture avec réseau.
 
 **Reconnaître un appareil** : chacun a un numéro de 8 caractères, par exemple `3B241101`. L'appli l'affiche tout en bas des Réglages (À propos) et la page des chiffres le reprend dans sa liste.
 
@@ -404,8 +410,8 @@ Mise en place, une seule fois (tableau de bord Cloudflare, le même compte que l
 - **Un appareil, pas une personne** : un brasseur avec un iPhone et un ordinateur compte deux fois. Effacer les données de Safari ou réinstaller l'appli donne un nouvel identifiant.
 - **Le compte démarre avec la version qui contient l'adresse** : les utilisateurs déjà là sont comptés à leur première ouverture avec réseau après la mise à jour.
 - Même règle que Web Analytics : jamais pour une copie sur l'ordinateur, et un refus enregistré en 2.0.3 ou 2.0.4 reste respecté.
-- **Gratuit** : D1 accepte 100 000 écritures par jour, et un appareil en fait au plus une par jour.
-- Quand `compteur/worker.js` change (c'est indiqué avec la mise à jour), le recoller : le Worker → **Edit code** → tout remplacer → **Deploy**. Les chiffres déjà comptés restent dans la base.
+- **Gratuit** : D1 accepte 100 000 écritures par jour, et un appareil en fait une par jour (rarement deux, après une mise à jour).
+- Quand `compteur/worker.js` change (c'est indiqué avec la mise à jour), le recoller : le Worker → **Edit code** → tout remplacer → **Deploy**. Les chiffres déjà comptés restent dans la base, qui reçoit d'elle-même les nouvelles colonnes.
 
 ---
 

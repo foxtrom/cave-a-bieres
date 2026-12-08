@@ -1886,8 +1886,16 @@ try {
       assert.equal(premier.url, `${COMPTEUR}/vu`);
       assert.equal(premier.methode, 'POST');
       assert.match(premier.type, /^text\/plain/);
-      const { id } = JSON.parse(premier.corps);
+      const { id, ...infos } = JSON.parse(premier.corps);
       assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      // Informations de l'appli : brasserie (Réglages), couleurs, langue, appli installée ou non ; aucune donnée de brassage
+      assert.equal(infos.brasserie, 'Ma brasserie');
+      assert.equal(infos.palette, 'etiquette');
+      assert.equal(infos.langue, 'fr-FR');
+      assert.equal(infos.installee, false);
+      assert.equal(typeof infos.tactile, 'boolean');
+      assert.equal(typeof infos.version, 'string');
+      assert.deepEqual(Object.keys(infos).filter((cle) => !['version', 'brasserie', 'palette', 'installee', 'langue', 'tactile', 'versionPlateforme', 'modele'].includes(cle)), []);
       assert.equal(await lire('ensen-appareil'), id);
       // Son numéro, dans Réglages › À propos dès la première ouverture : le même que sur la page des chiffres
       assert.equal(await p.locator('#numero-appareil b').textContent(), id.slice(0, 8).toUpperCase());

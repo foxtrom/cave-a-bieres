@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ADRESSE_COMPTEUR, CLE_APPAREIL, CLE_APPAREIL_VU, JETON_STATISTIQUES, SCRIPT_STATISTIQUES, adresseCompteurValide,
-  chargerStatistiques, compterAppareil, enLigne, identifiantAppareil, jetonValide, jourLocal, numeroAppareil,
+  chargerStatistiques, compterAppareil, enLigne, identifiantAppareil, infosNavigateur, jetonValide, jourLocal, numeroAppareil,
   numeroAppareilEnregistre, statistiquesProposees,
 } from '../../js/statistiques.js';
 
@@ -131,6 +131,49 @@ test('compteur d’appareils : un envoi par jour, noté seulement une fois reçu
   // Stockage indisponible (navigation privée) : aucune erreur
   const casse = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => {} };
   assert.equal(await compterAppareil({ stockage: casse, envoyer, adresse: COMPTEUR, maintenant: lundi }), false);
+});
+
+test('compteur d’appareils : informations de l’appli envoyées, et de nouveau le même jour si elles changent', async () => {
+  const stockage = fauxStockage();
+  const envois = [];
+  const envoyer = async (url, options) => {
+    envois.push(JSON.parse(options.body));
+    return { ok: true };
+  };
+  let version = '2.2.3';
+  const infos = async () => ({ version, brasserie: 'Brasserie Ensen', palette: 'source', installee: true });
+  const matin = new Date(2026, 11, 8, 8, 0);
+  assert.equal(await compterAppareil({ stockage, envoyer, adresse: COMPTEUR, maintenant: matin, infos }), true);
+  const id = stockage.getItem(CLE_APPAREIL);
+  assert.deepEqual(envois[0], { version: '2.2.3', brasserie: 'Brasserie Ensen', palette: 'source', installee: true, id });
+  // Rien de changé : pas d'autre envoi ce jour-là
+  assert.equal(await compterAppareil({ stockage, envoyer, adresse: COMPTEUR, maintenant: new Date(2026, 11, 8, 12, 0), infos }), false);
+  // Mise à jour de l'appli dans la journée : de nouveau envoyé
+  version = '2.2.4';
+  assert.equal(await compterAppareil({ stockage, envoyer, adresse: COMPTEUR, maintenant: new Date(2026, 11, 8, 18, 0), infos }), true);
+  assert.equal(envois.length, 2);
+  assert.equal(envois[1].version, '2.2.4');
+  assert.equal(envois[1].id, id);
+  // L'identifiant ne peut pas être remplacé par les informations
+  await compterAppareil({ stockage, envoyer, adresse: COMPTEUR, maintenant: new Date(2026, 11, 9, 8, 0), infos: { id: 'autre' } });
+  assert.equal(envois[2].id, id);
+});
+
+test('compteur d’appareils : ce que le navigateur dit de l’appareil', async () => {
+  const media = (installee) => (requete) => ({ matches: installee && requete === '(display-mode: standalone)' });
+  // iPhone, appli installée sur l'écran d'accueil
+  assert.deepEqual(await infosNavigateur({ language: 'fr-FR', maxTouchPoints: 5, standalone: true }, media(false)),
+    { installee: true, langue: 'fr-FR', tactile: true });
+  // Chrome sur Android, dans le navigateur : modèle et version du système en plus
+  const chrome = {
+    language: 'fr', maxTouchPoints: 5,
+    userAgentData: { getHighEntropyValues: async (cles) => (cles.includes('model') ? { platformVersion: '15.0.0', model: 'Pixel 8' } : {}) },
+  };
+  assert.deepEqual(await infosNavigateur(chrome, media(false)), { installee: false, langue: 'fr', tactile: true, versionPlateforme: '15.0.0', modele: 'Pixel 8' });
+  // Ordinateur, appli installée ; navigateur qui refuse les précisions : pas d'erreur
+  const refus = { language: 'en-GB', maxTouchPoints: 0, userAgentData: { getHighEntropyValues: async () => { throw new Error('refusé'); } } };
+  assert.deepEqual(await infosNavigateur(refus, media(true)), { installee: true, langue: 'en-GB', tactile: false });
+  assert.deepEqual(await infosNavigateur(null, null), { installee: false, langue: '', tactile: false });
 });
 
 test('compteur d’appareils : numéro affiché dans les Réglages, le même que sur la page des chiffres', () => {

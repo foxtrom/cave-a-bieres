@@ -4,8 +4,10 @@
 //    d'appareil et le navigateur. Ni cookie, ni identifiant : une ouverture n'est pas
 //    reliée à une personne.
 // 2. Le compteur d'appareils (compteur/worker.js) donne le nombre d'utilisateurs uniques.
-//    L'appli tire au hasard un identifiant anonyme, gardé sur le téléphone (hors des
-//    sauvegardes), et le signale au compteur au plus une fois par jour.
+//    L'appli tire au hasard un identifiant, gardé sur le téléphone (hors des sauvegardes),
+//    et le signale au compteur au plus une fois par jour, avec sa version, le nom de la
+//    brasserie, la langue, les couleurs choisies et le type d'appareil. Cloudflare y
+//    ajoute le lieu approximatif (pays, ville) et le réseau, sans garder l'adresse IP.
 // Aucune donnée de brassage n'est envoyée. Actif d'office, sans case dans les Réglages
 // (depuis la 2.0.5) ; un refus enregistré en 2.0.3 ou 2.0.4 reste respecté.
 
@@ -24,9 +26,10 @@ export const SCRIPT_STATISTIQUES = 'https://static.cloudflareinsights.com/beacon
  */
 export const ADRESSE_COMPTEUR = 'https://compteur-whereareu.mylovingbeers.workers.dev';
 
-/** Identifiant de l'appareil et dernier jour signalé, gardés sur le téléphone. */
+/** Identifiant de l'appareil, dernier jour signalé et informations envoyées ce jour-là, gardés sur le téléphone. */
 export const CLE_APPAREIL = 'ensen-appareil';
 export const CLE_APPAREIL_VU = 'ensen-appareil-vu';
+export const CLE_APPAREIL_INFOS = 'ensen-appareil-infos';
 const ID_VALIDE = /^[0-9a-f-]{16,64}$/i;
 
 /** Copie sur l'ordinateur (essais, tests) : jamais comptée. */
@@ -89,7 +92,7 @@ export function numeroAppareilEnregistre(stockage = globalThis.localStorage) {
   }
 }
 
-/** Identifiant anonyme de l'appareil, tiré au hasard la première fois puis gardé. */
+/** Identifiant de l'appareil, tiré au hasard la première fois puis gardé. */
 export function identifiantAppareil(stockage, tirer = () => crypto.randomUUID()) {
   let id = stockage.getItem(CLE_APPAREIL);
   if (!ID_VALIDE.test(id ?? '')) {
@@ -100,27 +103,55 @@ export function identifiantAppareil(stockage, tirer = () => crypto.randomUUID())
 }
 
 /**
- * Signale l'appareil au compteur, au plus une fois par jour. Le jour n'est noté
- * qu'une fois l'envoi reçu : sans réseau, l'appareil sera signalé à l'ouverture
- * suivante. Rend une promesse de true si le compteur l'a reçu ; jamais d'erreur.
+ * Ce que le navigateur dit de l'appareil : appli installée sur l'écran d'accueil, langue,
+ * écran tactile (un iPad se présente comme un Mac) et, avec Chrome ou Edge, le modèle et
+ * la version du système (l'en-tête User-Agent de ces navigateurs les cache).
  */
-export async function compterAppareil({ stockage, envoyer = globalThis.fetch, adresse = ADRESSE_COMPTEUR, maintenant = new Date() } = {}) {
+export async function infosNavigateur(nav = globalThis.navigator, media = globalThis.matchMedia) {
+  const infos = {
+    installee: Boolean(media?.('(display-mode: standalone)')?.matches || nav?.standalone === true),
+    langue: String(nav?.language ?? ''),
+    tactile: Number(nav?.maxTouchPoints ?? 0) > 1,
+  };
+  try {
+    const indices = await nav?.userAgentData?.getHighEntropyValues?.(['platformVersion', 'model']);
+    if (indices?.platformVersion) infos.versionPlateforme = String(indices.platformVersion);
+    if (indices?.model) infos.modele = String(indices.model);
+  } catch {
+    // navigateur qui refuse : l'en-tête User-Agent suffira
+  }
+  return infos;
+}
+
+/**
+ * Signale l'appareil au compteur, avec les informations de l'appli (version, brasserie…) :
+ * au plus une fois par jour, ou de nouveau le même jour si une information a changé
+ * (mise à jour de l'appli, par exemple). L'identifiant est tiré tout de suite, avant
+ * toute attente, pour que les Réglages puissent afficher le numéro dès la première ouverture.
+ * Le jour n'est noté qu'une fois l'envoi reçu : sans réseau, l'appareil sera signalé à
+ * l'ouverture suivante. Rend une promesse de true si le compteur l'a reçu ; jamais d'erreur.
+ * infos : objet, ou fonction (même asynchrone) qui le rend.
+ */
+export async function compterAppareil({ stockage, envoyer = globalThis.fetch, adresse = ADRESSE_COMPTEUR, maintenant = new Date(), infos = {} } = {}) {
   if (!adresseCompteurValide(adresse)) return false;
   try {
     const memoire = stockage ?? globalThis.localStorage;
-    const jour = jourLocal(maintenant);
-    if (memoire.getItem(CLE_APPAREIL_VU) === jour) return false;
     const id = identifiantAppareil(memoire);
+    const jour = jourLocal(maintenant);
+    const details = (typeof infos === 'function' ? await infos() : infos) ?? {};
+    const signature = JSON.stringify(details);
+    if (memoire.getItem(CLE_APPAREIL_VU) === jour && memoire.getItem(CLE_APPAREIL_INFOS) === signature) return false;
     const reponse = await envoyer(new URL('/vu', adresse).href, {
       method: 'POST',
       // Texte brut : envoi direct, sans pré-vérification CORS.
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ id }),
+      body: JSON.stringify({ ...details, id }),
       credentials: 'omit',
       keepalive: true,
     });
     if (!reponse?.ok) return false;
     memoire.setItem(CLE_APPAREIL_VU, jour);
+    memoire.setItem(CLE_APPAREIL_INFOS, signature);
     return true;
   } catch {
     return false; // sans réseau, ou stockage indisponible : rien à signaler

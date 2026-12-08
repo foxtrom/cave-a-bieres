@@ -484,7 +484,14 @@ const relaisConfigure = () => Boolean(raptActive() && etat.donnees.reglages.rapt
 function compterOuverture() {
   if (!ST.enLigne(location) || !etat.donnees.reglages.statistiques) return;
   ST.chargerStatistiques(document);
-  ST.compterAppareil();
+  ST.compterAppareil({
+    infos: async () => ({
+      version: await versionInstallee(),
+      brasserie: marque().nom,
+      palette: etat.donnees.reglages.palette,
+      ...(await ST.infosNavigateur()),
+    }),
+  });
 }
 const AUCUNE_PILL = 'Le relais n’a encore reçu aucune mesure de Pill : vérifier le flux de données (Data Stream) dans RAPT Brew.';
 
@@ -3135,7 +3142,7 @@ function vueReglages() {
         <h3>À propos</h3>
         <p id="a-propos-marque">${texteAPropos()}</p>
         <p class="aide">Version <span id="version">…</span> · Stockage ${etat.persistant ? 'persistant' : 'standard'}</p>
-        ${numeroAppareil ? html`<p class="aide" id="numero-appareil">Numéro anonyme de cet appareil : <b>${numeroAppareil}</b>. Il sert seulement à compter les utilisateurs de l’appli.</p>` : ''}
+        ${numeroAppareil ? html`<p class="aide" id="numero-appareil">Numéro de cet appareil : <b>${numeroAppareil}</b>. Il sert aux statistiques d’utilisation de l’appli (aucune donnée de brassage).</p>` : ''}
       </section>
     </div>`,
     apres: () => {
@@ -3145,16 +3152,20 @@ function vueReglages() {
   };
 }
 
+/** Version de l'appli installée, d'après la copie hors ligne du service worker (« ensen-2.2.4 ») ; '' sans copie. */
+async function versionInstallee() {
+  try {
+    const nom = (await caches.keys()).filter((c) => c.startsWith('ensen-')).sort().pop();
+    return nom ? nom.slice('ensen-'.length) : '';
+  } catch {
+    return '';
+  }
+}
+
 async function afficherVersion() {
   const zone = $('#version');
   if (!zone) return;
-  try {
-    const caches_ = await caches.keys();
-    const nom = caches_.filter((c) => c.startsWith('ensen-')).sort().pop();
-    zone.textContent = nom ? nom.slice('ensen-'.length) : 'locale';
-  } catch {
-    zone.textContent = 'locale';
-  }
+  zone.textContent = (await versionInstallee()) || 'locale';
 }
 
 function vueIntrouvable(code) {

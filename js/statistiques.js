@@ -22,7 +22,7 @@ export const SCRIPT_STATISTIQUES = 'https://static.cloudflareinsights.com/beacon
  * Adresse du compteur d'appareils (le Worker de compteur/worker.js), par exemple
  * https://compteur-ensen.exemple.workers.dev. Vide : rien n'est envoyé.
  */
-export const ADRESSE_COMPTEUR = '';
+export const ADRESSE_COMPTEUR = 'https://compteur-whereareu.mylovingbeers.workers.dev';
 
 /** Identifiant de l'appareil et dernier jour signalé, gardés sur le téléphone. */
 export const CLE_APPAREIL = 'ensen-appareil';

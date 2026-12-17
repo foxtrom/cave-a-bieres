@@ -56,6 +56,16 @@ export const PAYSAGE = brut(`<svg class="e-paysage" viewBox="0 0 1000 175" prese
   <path class="colline" d="${cheminSvg(crete(LIGNE_COLLINE, { largeur: 1000, ySommet: 48, exageration: 0.72, yBas: 175 }))}"/>
 </svg>`);
 
+/**
+ * Design 3.0 « Registre de cave » : la crête du Naouri gravée au trait, comme le filet orné
+ * d'une étiquette de registre (même tracé que l'icône et les étiquettes, sans remplissage).
+ * Le tracé fermé de crete() perd son pied : on garde la seule ligne de crête.
+ */
+const TRAIT_CRETE = crete(LIGNE_COLLINE, { largeur: 1000, ySommet: 4, exageration: 0.5, yBas: 110 });
+export const VIGNETTE = brut(`<svg class="e-vignette" viewBox="0 0 1000 110" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+  <path d="${cheminSvg([['M', TRAIT_CRETE[1][1], TRAIT_CRETE[1][2]], ...TRAIT_CRETE.slice(2, -2)])}"/>
+</svg>`);
+
 /** « 1 bouteille », « 3 bouteilles », « 0 bouteille ». */
 export const pluriel = (n, singulier, formePlurielle = `${singulier}s`) => `${n} ${n >= 2 ? formePlurielle : singulier}`;
 

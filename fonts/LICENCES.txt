@@ -1,10 +1,19 @@
-﻿Polices des étiquettes de Brasserie Ensen
-=======================================
+﻿Polices de Brasserie Ensen
+==========================
 
-Josefin Sans (JosefinSans-Light.ttf, JosefinSans-LightItalic.ttf, JosefinSans-Bold.ttf)
-et Courgette (Courgette-Regular.ttf), sous-ensemble latin distribué par Fontsource.
-Les deux sont publiées sous la licence SIL Open Font License 1.1, reproduite ci-dessous.
+Étiquettes imprimées : Josefin Sans (JosefinSans-Light.ttf, JosefinSans-LightItalic.ttf,
+JosefinSans-Bold.ttf) et Courgette (Courgette-Regular.ttf), sous-ensemble latin distribué
+par Fontsource.
 
+Appli, design 3.0 « Registre de cave » : Old Standard TT (OldStandard-Regular.woff,
+OldStandard-Italic.woff, OldStandard-Bold.woff) et Archivo (Archivo-Ensen.woff, version
+variable limitée aux graisses 400 à 800 et aux chasses 75 à 100 %), réduites aux caractères
+du français (latin-1, Œ œ Ÿ, ponctuation typographique, €, №, flèches).
+
+Les quatre sont publiées sous la licence SIL Open Font License 1.1, reproduite ci-dessous.
+
+Copyright 2011 The Old Standard Project Authors (amkryukov@gmail.com)
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 
 Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans". JosefinSans-Italic[wght].ttf: Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name "Josefin Sans".
 

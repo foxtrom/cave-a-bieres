@@ -18,45 +18,43 @@ html { font-size: 17px; }
 :root {
   color-scheme: light;
 
-  /* Surfaces */
-  --e-fond: #f4ede1;
-  --e-surface: #fffcf7;
-  --e-surface-2: #efe4d3;
-  --e-bordure: #e2d3be; /* décor : séparation douce, jamais seule porteuse d'information */
+  /* Design 3.0 « Registre de cave » : papier du registre (frais, ni crème ni beige) */
+  --e-fond: #f2f3ed;
+  --e-surface: #fbfcf8;
+  --e-surface-2: #e4e8df;
+  --e-bordure: #c8d3df; /* décor : séparation, bleutée comme la réglure ; jamais seule porteuse d'information */
 
-  /* Textes (contrastes sur le fond, la carte et la surface 2) */
-  --e-texte: #30251e; /* 11,9 à 14,6:1 */
-  --e-texte-2: #6f6254; /* 4,7 à 5,8:1 (au lieu de #796b5c, à 4,1:1 sur la surface 2) */
-  --e-texte-3: #9b8d7b; /* décor seulement (2,8:1) : points, éléments inactifs */
+  /* Encre bleu-noir (contrastes sur le fond, la carte et la surface 2) */
+  --e-texte: #1a2130; /* 13 à 14,4:1 */
+  --e-texte-2: #4b5566; /* 6,3 à 7,3:1 */
+  --e-texte-3: #8a93a1; /* décor seulement : points, éléments inactifs */
 
-  /* Cuivre : action principale, liens, sélection */
-  --e-cuivre: #a15814; /* blanc dessus 5,4:1, sur le fond 4,6:1 (au lieu de #b76519, à 4,3:1) */
-  --e-cuivre-presse: #8a4a12;
+  /* Encre bleue (le nom « cuivre » est gardé : il est partout) : action principale, liens, sélection */
+  --e-cuivre: #1f4f8f; /* blanc dessus 8,2:1, sur le fond 7,3:1 */
+  --e-cuivre-presse: #183f73;
   --e-sur-cuivre: #ffffff;
-  --e-cuivre-doux: #f7e5d0;
-  --e-cuivre-texte: #8a4a12; /* sur cuivre doux : 5,6:1 */
+  --e-cuivre-doux: #e1e8f2;
+  --e-cuivre-texte: #183f73;
 
   /* Sauge : prête, succès */
-  --e-sauge: #87916c; /* décor seulement (3,3:1) */
-  --e-sauge-doux: #e5e9d9;
-  --e-sauge-texte: #4e5a36; /* sur sauge douce : 6,0:1 */
+  --e-sauge: #7f9372; /* décor seulement */
+  --e-sauge-doux: #e0e9d9;
+  --e-sauge-texte: #3d5a2f; /* sur sauge douce : 6,6:1 */
 
   /* Alerte (stock bas) et erreur */
   --e-alerte-fond: #fbe5bd;
   --e-alerte-texte: #9a5006; /* 4,8:1 */
-  --e-segment-actif: #fffcf7; /* choix actif d'un sélecteur (Auto · Clair · Sombre) */
-  --e-segment-texte: #a15814;
-  --e-message-fond: #2b2420; /* message temporaire */
+  --e-segment-actif: #fbfcf8; /* choix actif d'un sélecteur (Auto · Clair · Sombre) */
+  --e-segment-texte: #1f4f8f;
+  --e-message-fond: #1b2433; /* message temporaire */
   --e-message-bord: rgb(255 255 255 / 0.08);
   --e-erreur: #a74632; /* 5,1 à 5,8:1 */
   --e-erreur-fond: #f8e1da;
 
-  /* En-tête sombre : prolonge la barre d'état noire de l'appli installée (theme-color #2b2420) */
-  --e-entete: #2b2420;
-  --e-entete-texte: #f7ecd9;
-  --e-entete-doux: #c7b49a;
-  --e-colline: #4a3b30; /* silhouette du Puy de Naouri, nette : 1,42:1 sur l'en-tête */
-  --e-soleil: #94602b; /* soleil levant derrière la colline, net : 2,9:1 sur l'en-tête */
+  /* Couverture toilée bleu nuit : prolonge la barre d'état noire de l'appli installée */
+  --e-entete: #1b2433;
+  --e-entete-texte: #eef1f5;
+  --e-entete-doux: #a8b4c4;
   --e-capsule-bord: rgb(0 0 0 / 0.22); /* contour des pastilles de capsule (blanc sur carte claire) */
 
   /* Une seule famille d'ombres, légère */
@@ -73,9 +71,9 @@ html { font-size: 17px; }
   --e-r-champ: 16px;
   --e-r-carte: 22px;
 
-  /* Polices système Apple */
-  --e-police: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --e-police-arrondie: ui-rounded, -apple-system, "SF Pro Rounded", "Segoe UI", sans-serif;
+  /* Design 3.0 : Archivo (fonts/, hors ligne), chiffres alignés ; police de l'iPhone en secours */
+  --e-police: "Ensen Archivo", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --e-police-arrondie: "Ensen Archivo", -apple-system, "Segoe UI", sans-serif; /* chiffres mis en avant */
   --e-police-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -83,32 +81,30 @@ html { font-size: 17px; }
 
 :root[data-theme="sombre"] {
   color-scheme: dark;
-  --e-fond: #17120e;
-  --e-surface: #211a15;
-  --e-surface-2: #3c3128; /* champs, jauges, tuiles : 1,36:1 sur la carte (au lieu de 1,13:1) */
-  --e-bordure: #3a3027;
-  --e-texte: #f4ebdf;
-  --e-texte-2: #b8aa97;
-  --e-texte-3: #8a7d6c;
-  --e-cuivre: #e9954d;
-  --e-cuivre-presse: #f2aa6a;
-  --e-sur-cuivre: #1e1007;
-  --e-cuivre-doux: #3a2717;
-  --e-cuivre-texte: #f1a766;
-  --e-sauge: #a3ae86;
-  --e-sauge-doux: #2a3020;
-  --e-sauge-texte: #c2cda0;
+  --e-fond: #11151c;
+  --e-surface: #181d26;
+  --e-surface-2: #283040; /* champs, jauges, tuiles */
+  --e-bordure: #2a3445;
+  --e-texte: #e8ecf2;
+  --e-texte-2: #a5afbe;
+  --e-texte-3: #747f8f;
+  --e-cuivre: #8db4ec;
+  --e-cuivre-presse: #a8c6f2;
+  --e-sur-cuivre: #0a1530;
+  --e-cuivre-doux: #1c2940;
+  --e-cuivre-texte: #9cbff0;
+  --e-sauge: #93a786;
+  --e-sauge-doux: #213024;
+  --e-sauge-texte: #b5cca4;
   --e-alerte-fond: #3e2b0f;
   --e-alerte-texte: #f3ba5e;
-  --e-segment-actif: #504236; /* choix actif plus clair que le fond du sélecteur, comme sur iOS */
-  --e-segment-texte: #f1a766;
-  --e-message-fond: #4a3e34; /* message temporaire plus clair que les cartes */
+  --e-segment-actif: #333d4d; /* choix actif plus clair que le fond du sélecteur, comme sur iOS */
+  --e-segment-texte: #9cbff0;
+  --e-message-fond: #343e4f; /* message temporaire plus clair que les cartes */
   --e-message-bord: rgb(255 255 255 / 0.16);
   --e-erreur: #f0907c;
   --e-erreur-fond: #3e1e17;
-  --e-entete: #221c17;
-  --e-colline: #3a2f27;
-  --e-soleil: #7a4f25;
+  --e-entete: #0d1118;
   --e-capsule-bord: rgb(255 255 255 / 0.35);
   --e-ombre: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.3);
 }
@@ -116,32 +112,30 @@ html { font-size: 17px; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="clair"]) {
     color-scheme: dark;
-    --e-fond: #17120e;
-    --e-surface: #211a15;
-    --e-surface-2: #3c3128;
-    --e-bordure: #3a3027;
-    --e-texte: #f4ebdf;
-    --e-texte-2: #b8aa97;
-    --e-texte-3: #8a7d6c;
-    --e-cuivre: #e9954d;
-    --e-cuivre-presse: #f2aa6a;
-    --e-sur-cuivre: #1e1007;
-    --e-cuivre-doux: #3a2717;
-    --e-cuivre-texte: #f1a766;
-    --e-sauge: #a3ae86;
-    --e-sauge-doux: #2a3020;
-    --e-sauge-texte: #c2cda0;
+    --e-fond: #11151c;
+    --e-surface: #181d26;
+    --e-surface-2: #283040; /* champs, jauges, tuiles */
+    --e-bordure: #2a3445;
+    --e-texte: #e8ecf2;
+    --e-texte-2: #a5afbe;
+    --e-texte-3: #747f8f;
+    --e-cuivre: #8db4ec;
+    --e-cuivre-presse: #a8c6f2;
+    --e-sur-cuivre: #0a1530;
+    --e-cuivre-doux: #1c2940;
+    --e-cuivre-texte: #9cbff0;
+    --e-sauge: #93a786;
+    --e-sauge-doux: #213024;
+    --e-sauge-texte: #b5cca4;
     --e-alerte-fond: #3e2b0f;
     --e-alerte-texte: #f3ba5e;
-    --e-segment-actif: #504236;
-    --e-segment-texte: #f1a766;
-    --e-message-fond: #4a3e34;
+    --e-segment-actif: #333d4d; /* choix actif plus clair que le fond du sélecteur, comme sur iOS */
+    --e-segment-texte: #9cbff0;
+    --e-message-fond: #343e4f; /* message temporaire plus clair que les cartes */
     --e-message-bord: rgb(255 255 255 / 0.16);
     --e-erreur: #f0907c;
     --e-erreur-fond: #3e1e17;
-    --e-entete: #221c17;
-    --e-colline: #3a2f27;
-    --e-soleil: #7a4f25;
+    --e-entete: #0d1118;
     --e-capsule-bord: rgb(255 255 255 / 0.35);
     --e-ombre: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.3);
   }
@@ -384,13 +378,6 @@ html { font-size: 17px; }
 .e-marque h1 { margin: 0; font: 800 min(1.625rem, 40px)/1.1 var(--e-police); letter-spacing: 0.005em; }
 .e-marque-devise { margin: 3px 0 0; color: var(--e-entete-doux); font: 400 min(0.875rem, 22px)/1.3 var(--e-police); }
 .e-marque-resume { margin: 10px 0 0; font: 650 min(0.9375rem, 24px)/1.3 var(--e-police); font-variant-numeric: tabular-nums; }
-/* Couleur pleine, sans transparence ni flou : bords francs. Le texte reste lisible s'il la croise
-   (titre 9,2:1, devise 5,3:1 sur la colline). */
-.e-marque .marque-colline { position: absolute; right: 0; bottom: 0; width: auto; height: 46%; max-width: 60%; }
-.e-marque .colline { fill: var(--e-colline); }
-/* Le soleil dépasse au-dessus du dessin : visible, coupé seulement par le bord de l'en-tête */
-.e-marque .marque-colline { overflow: visible; }
-.e-marque .soleil { fill: var(--e-soleil); }
 
 /* ---------- Écran Cave : recherche et tri sur une ligne ---------- */
 

@@ -1,0 +1,278 @@
+/* Brasserie Ensen — design 3.0 « Registre de cave » (version 3.0.0). Contrat : DESIGN.md.
+
+   L'appli devient le registre de cave d'une petite brasserie :
+   - en haut et en bas, la couverture toilée (bleu nuit dans la palette de base), le titre doré au
+     fer dans un double filet, la crête du Naouri gravée au trait ; la barre d'état noire de
+     l'iPhone la prolonge ;
+   - entre les deux, la page réglée : papier frais, réglure bleue, double marge rouge où sont
+     numérotées les lignes, têtes de colonnes imprimées, encre bleu-noir ;
+   - titres en Old Standard (le caractère des registres imprimés), le reste en Archivo, chiffres
+     alignés en colonne ;
+   - statuts en tampons encreurs, formes franches (rayons de 3 et 6 px), aucune ombre.
+
+   Chargée après css/systeme.css, elle n'en change que l'apparence : mêmes classes, mêmes
+   jetons. Remplace css/etiquette.css (design 2.0, gardé sur GitHub jusqu'à la version 2.2.4). */
+
+/* ---------- Jetons ---------- */
+
+:root {
+  --e-police-titre: "Ensen Old Standard", "Iowan Old Style", Georgia, serif;
+  /* Couverture et page : décor, jamais seuls porteurs d'information (sauf la dorure, lisible 4,5:1) */
+  --e-dorure: #d8b66a; /* titre doré sur la toile : 8:1 */
+  --e-reglure: #b7cbe2; /* lignes de la page */
+  --e-marge: #c4473b; /* double marge rouge, filets des têtes de colonnes */
+  /* Formes franches, sans ombre : deux rayons seulement */
+  --e-r-carte: 6px;
+  --e-r-champ: 6px;
+  --e-r-badge: 3px;
+  --e-ombre: none;
+}
+
+/* Sombre : le registre à la lampe (papier bleu nuit, encre claire, dorure un peu éteinte) */
+:root[data-theme="sombre"] {
+  --e-dorure: #c9a85e;
+  --e-reglure: #26344a;
+  --e-marge: #c35a50;
+  --e-ombre: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    --e-dorure: #c9a85e;
+    --e-reglure: #26344a;
+    --e-marge: #c35a50;
+    --e-ombre: none;
+  }
+}
+
+/* Chiffres : alignés et de même largeur partout (stocks, dates, densités) */
+body { font-variant-numeric: lining-nums; }
+.e-chiffre,
+.e-metrique dd b,
+.e-carte-stock b,
+.e-stock-total b,
+.e-formats dd,
+.e-tableau-bouteilles td,
+.e-article-quantite { font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---------- Couverture de la Cave : titre doré dans un double filet ---------- */
+
+.e-marque { padding: 18px var(--e-4) 14px; text-align: center; }
+.e-titre-dore {
+  max-width: 21rem;
+  margin: 0 auto;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--e-dorure);
+  box-shadow: 0 0 0 3px var(--e-entete), 0 0 0 4px var(--e-dorure); /* second filet, 3 px plus loin */
+  color: var(--e-dorure);
+}
+/* « BRASSERIE » petit et espacé, le nom en grand ; l'espacement s'ajoute aussi après la dernière
+   lettre : un retrait égal à gauche recentre. */
+.e-lettrage { display: grid; justify-items: center; margin: 0; color: var(--e-dorure); font-family: var(--e-police-titre); line-height: 1.05; }
+.e-lettrage-petit { font-size: 0.6875rem; letter-spacing: 0.42em; padding-left: 0.42em; }
+.e-lettrage-grand { max-width: 100%; margin-top: 3px; font-size: 2rem; font-weight: 700; letter-spacing: 0.16em; padding-left: 0.16em; overflow-wrap: anywhere; text-wrap: balance; }
+/* Noms plus longs que « ENSEN » : plus petits et plus serrés, pour tenir sur l'iPhone */
+.e-lettrage[data-longueur="moyen"] .e-lettrage-grand { font-size: 1.5rem; letter-spacing: 0.1em; padding-left: 0.1em; }
+.e-lettrage[data-longueur="long"] .e-lettrage-grand { font-size: 1.1875rem; letter-spacing: 0.06em; padding-left: 0.06em; }
+.e-lettrage[data-longueur="tres-long"] .e-lettrage-grand { font-size: 1rem; letter-spacing: 0.03em; padding-left: 0.03em; }
+/* Crête du Naouri gravée au trait, sous le nom (trait constant quelle que soit la largeur) */
+.e-vignette { display: block; width: min(9.5rem, 70%); height: 1.05rem; margin: 6px auto 0; overflow: visible; }
+.e-vignette path { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.e-marque-devise { margin: 6px 0 0; color: var(--e-dorure); font: italic 400 min(0.9375rem, 24px)/1.3 var(--e-police-titre); }
+.e-marque-resume { margin: 14px 0 0; color: var(--e-entete-texte); font: 600 min(0.9375rem, 24px)/1.3 var(--e-police); font-stretch: 90%; letter-spacing: 0.01em; font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---------- Barres de titre des autres pages : titre doré, double filet dessous ---------- */
+
+.barre-titre { position: relative; min-height: 62px; padding-bottom: 10px; }
+.barre-titre::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--e-4) 4px;
+  height: 4px;
+  border-block: 1px solid var(--e-dorure);
+  pointer-events: none;
+}
+/* Old Standard se place bas dans sa ligne : 1 px de plus en bas l'aligne sur les liens de la barre */
+.barre-titre h1 { padding-bottom: 1px; color: var(--e-dorure); font: 700 19px/1.2 var(--e-police-titre); }
+
+/* ---------- Barre du bas : la toile de la couverture, l'onglet actif doré ---------- */
+
+#onglets {
+  border-top: 0;
+  background: var(--e-entete);
+  /* double filet doré en haut (1 px, 3 px de toile, 1 px) */
+  box-shadow: inset 0 1px 0 var(--e-dorure), inset 0 4px 0 var(--e-entete), inset 0 5px 0 var(--e-dorure);
+}
+#onglets a { position: relative; padding-top: 5px; color: var(--e-entete-doux); font: 600 12px/1.2 var(--e-police); }
+#onglets a.actif { color: var(--e-dorure); }
+/* Onglet actif : un trait sous le libellé, pas la couleur seule */
+#onglets a.actif::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 22px;
+  height: 2px;
+  margin-left: -11px;
+  background: currentColor;
+  pointer-events: none;
+}
+#onglets a:focus-visible { outline: 2px solid var(--e-dorure); outline-offset: -4px; }
+/* « Ajouter » : un cachet doré */
+#onglets .bulle { background: var(--e-dorure); color: var(--e-entete); }
+#onglets .pastille { background: var(--e-alerte-fond); color: var(--e-alerte-texte); }
+:root[data-theme="sombre"] #onglets .pastille { background: var(--e-alerte-texte); color: var(--e-entete); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) #onglets .pastille { background: var(--e-alerte-texte); color: var(--e-entete); }
+}
+
+/* ---------- La page du registre (Cave, recherche, Historique) ---------- */
+
+/* Pleine largeur, comme la page d'un registre ; la double marge rouge court sur toute la hauteur */
+.e-registre {
+  --registre-marge: 2.75rem;
+  counter-reset: ligne;
+  gap: 0;
+  margin: 0 calc(-1 * var(--e-4));
+  background:
+    linear-gradient(var(--e-marge), var(--e-marge)) calc(var(--registre-marge) - 4px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--e-marge), var(--e-marge)) calc(var(--registre-marge) - 1px) 0 / 1px 100% no-repeat;
+}
+/* Têtes de colonnes imprimées, double filet rouge dessous */
+.e-registre-tete {
+  display: grid;
+  grid-template-columns: var(--registre-marge) minmax(0, 1fr) auto;
+  align-items: end;
+  margin: 0;
+  padding: 0 var(--e-4) 3px 0;
+  border-bottom: 3px double var(--e-marge);
+  color: var(--e-texte-2);
+  font: italic 400 0.875rem/1.3 var(--e-police-titre);
+}
+.e-registre-tete > :first-child { padding-right: 10px; text-align: right; }
+.e-registre-tete > :nth-child(2) { padding-left: 12px; }
+
+/* Une ligne par brassin : numéro dans la marge, réglure dessous */
+.e-registre > .e-carte {
+  counter-increment: ligne;
+  display: grid;
+  grid-template-columns: var(--registre-marge) minmax(0, 1fr);
+  padding: 12px var(--e-4) 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--e-reglure);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: background-color 0.12s;
+}
+.e-registre > .e-carte::before {
+  content: counter(ligne);
+  padding: 1px 10px 0 0;
+  color: var(--e-texte-2);
+  font: 400 0.875rem/1.3 var(--e-police-titre);
+  text-align: right;
+}
+.e-registre > .e-carte > .e-carte-grille { padding-left: 12px; }
+/* Appui : la ligne se surligne, comme sous une règle posée sur la page */
+.e-registre > .e-carte:active { transform: none; background: var(--e-cuivre-doux); }
+.e-registre > .e-carte:focus-visible { outline: 2px solid var(--e-cuivre); outline-offset: -2px; }
+
+/* Code du brassin, nom, stock */
+.e-code { font: 600 0.8125rem/1.3 var(--e-police); font-stretch: 87.5%; letter-spacing: 0.04em; font-variant-numeric: tabular-nums lining-nums; }
+.e-carte-nom { margin-top: 1px; font: 700 1.25rem/1.2 var(--e-police-titre); }
+.e-carte-stock b { font: 700 2.125rem/1 var(--e-police-arrondie); font-stretch: 80%; letter-spacing: 0; }
+.e-carte-stock span { font-size: 0.8125rem; }
+.e-carte-meta { margin-top: 4px; }
+/* Brassin terminé : encre passée */
+.e-carte--terminee .e-carte-nom { color: var(--e-texte-2); }
+
+/* Le style ouvre la ligne de détails, précédé de sa couleur (celle de l'étiquette imprimée) */
+.e-style::before,
+.e-bandeau-style::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.4em;
+  vertical-align: -0.02em;
+  background: var(--style, var(--e-texte-3));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+}
+
+/* ---------- Statuts : tampons encreurs ---------- */
+
+/* Cadre et texte de la même encre ; l'icône reste (jamais la couleur seule) */
+.e-badge {
+  min-height: 1.375rem;
+  padding: 1px 6px 1px 5px;
+  border-radius: var(--e-r-badge);
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font: 700 0.75rem/1.2 var(--e-police);
+  font-stretch: 85%;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.e-badge--fermentation,
+.e-badge--termine { color: var(--e-texte-2); }
+.e-badge--garde { color: var(--e-cuivre-texte); }
+.e-badge--prete { color: var(--e-sauge-texte); }
+.e-badge--stock-bas,
+.e-badge--bientot { color: var(--e-alerte-texte); }
+.e-badge--perime { color: var(--e-erreur); }
+/* Sur un fond de couleur (bloc d'état, bannière), le tampon garde le fond de son support */
+.e-badge--fermentation,
+.e-badge--termine,
+.e-badge--garde,
+.e-badge--prete,
+.e-badge--stock-bas,
+.e-badge--bientot,
+.e-badge--perime { background: none; }
+
+/* ---------- Titres : Old Standard, sans capitales ---------- */
+
+.e-titre-section,
+.bloc h3,
+.e-fiche .bloc h3,
+.e-reglages .bloc h3,
+.e-etiquettes .bloc h3,
+#feuille h3 {
+  color: var(--e-texte);
+  font: 700 1.0625rem/1.3 var(--e-police-titre);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.e-formulaire legend { color: var(--e-texte); font: 700 1.0625rem/1.3 var(--e-police-titre); letter-spacing: 0; text-transform: none; }
+#feuille h2 { font: 700 min(1.5rem, 38px)/1.2 var(--e-police-titre); letter-spacing: 0; }
+legend { color: var(--e-texte); font: 700 1rem/1.3 var(--e-police-titre); letter-spacing: 0; text-transform: none; }
+.surtitre { font: italic 400 0.9375rem/1.3 var(--e-police-titre); letter-spacing: 0; text-transform: none; }
+.e-liste-titre { color: var(--e-texte-2); font: italic 400 0.9375rem/1.3 var(--e-police-titre); }
+.e-vide-titre { font: 700 1.25rem/1.3 var(--e-police-titre); }
+
+/* ---------- Fiche : le style, puis le nom ---------- */
+
+.e-bandeau-style { margin: 0 0 4px; color: var(--e-texte-2); font: italic 400 1.0625rem/1.3 var(--e-police-titre); overflow-wrap: anywhere; }
+.e-fiche-nom { font: 700 min(2rem, 44px)/1.1 var(--e-police-titre); letter-spacing: 0; }
+
+/* ---------- Formulaire : le menu des styles porte la couleur du style choisi ---------- */
+
+.e-formulaire select[name="style"] { padding-left: calc(14px + 8px); box-shadow: inset 8px 0 0 var(--style, var(--e-texte-3)); }
+
+/* ---------- Recherche et tri de la Cave : un peu plus étroits (Archivo est plus large) ---------- */
+
+.e-recherche input[type="search"],
+.e-tri { font-stretch: 90%; }
+.e-tri { padding: 0 12px 0 10px; }
+
+/* ---------- Formes franches : boutons, sélecteurs, étoiles ---------- */
+
+.e-btn--petit { border-radius: var(--e-r-champ); }
+.e-segment,
+.e-reglages .segments span,
+#feuille .segments span,
+.e-note-edition button { border-radius: var(--e-r-badge); }
+.e-segment[aria-current='page'],
+.e-reglages .segments input:checked + span { box-shadow: inset 0 0 0 1px var(--e-bordure); }
+
+@media (prefers-reduced-motion: reduce) {
+  .e-registre > .e-carte { transition: none; }
+}

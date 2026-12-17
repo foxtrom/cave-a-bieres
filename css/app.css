@@ -7,6 +7,13 @@
 @font-face { font-family: "Ensen Josefin"; src: url("../fonts/JosefinSans-LightItalic.ttf") format("truetype"); font-weight: 300; font-style: italic; font-display: swap; }
 @font-face { font-family: "Ensen Josefin"; src: url("../fonts/JosefinSans-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Ensen Courgette"; src: url("../fonts/Courgette-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+/* Polices de l'appli, design 3.0 « Registre de cave » (licence OFL, voir fonts/LICENCES.txt) :
+   Old Standard pour les titres (le caractère des registres imprimés), Archivo pour le reste
+   (variable : graisses 400 à 800, chasses 75 à 100 %, chiffres alignés). */
+@font-face { font-family: "Ensen Old Standard"; src: url("../fonts/OldStandard-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Ensen Old Standard"; src: url("../fonts/OldStandard-Italic.woff") format("woff"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Ensen Old Standard"; src: url("../fonts/OldStandard-Bold.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Ensen Archivo"; src: url("../fonts/Archivo-Ensen.woff") format("woff"); font-weight: 400 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
 
 /* Couleurs, ombre, rayon et polices : une seule source, les jetons --e-… de css/systeme.css
    (clair et sombre). Les anciens noms restent pour les écrans pas encore refaits et renvoient

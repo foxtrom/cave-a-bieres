@@ -11,7 +11,7 @@ import { COULEURS_STYLES, PALETTE } from './etiquettes.js';
 import { brut, html } from './outils.js';
 import * as R from './recettes.js';
 
-/* ---------- Bandeau de style : le même que sur l'étiquette imprimée (design 2.0) ---------- */
+/* ---------- Couleur du style : la même que sur l'étiquette imprimée ---------- */
 
 /** Couleur du style, celle du bandeau de l'étiquette (soleil si le style n'en a pas). */
 export const couleurStyle = (b) => COULEURS_STYLES[b.style] ?? PALETTE.soleil;
@@ -19,7 +19,7 @@ export const couleurStyle = (b) => COULEURS_STYLES[b.style] ?? PALETTE.soleil;
 const styleEtiquette = (b) => String(b.etiquette?.style ?? '').trim() || B.nomStyle(b.style);
 /** Variable CSS --style d'une carte ou d'une fiche ; la valeur vient d'une table fixe, sans saisie. */
 const attributStyle = (b) => brut(` style="--style:${couleurStyle(b)}"`);
-/** Bandeau en tête de fiche : couleur du style, nom du style en écriture manuscrite (Courgette). */
+/** Style en tête de fiche, précédé de sa pastille de couleur (design 3.0 : ligne du registre). */
 export const bandeauStyle = (b) => html`<p class="e-bandeau-style"${attributStyle(b)}>${styleEtiquette(b)}</p>`;
 
 // Même règle que pluriel() de js/ui.js, qui n'est pas importé : il branche des écouteurs sur la page de l'appli.
@@ -144,8 +144,8 @@ export function carteBrassin(b, { auj, seuil, href = '#' }) {
   const st = B.statut(b, auj);
   const bas = B.estStockBas(b, seuil, auj);
   const termine = st === 'historique';
-  // Le style est écrit dans le bandeau de couleur : la ligne garde le degré et l'âge
-  const meta = [B.formaterDegre(b.abv), termine ? null : texteAge(b, auj)].filter(Boolean);
+  // Design 3.0 : le style ouvre la ligne, précédé de sa pastille de couleur (celle de l'étiquette)
+  const meta = [html`<span class="e-style">${styleEtiquette(b)}</span>`, B.formaterDegre(b.abv), termine ? null : texteAge(b, auj)].filter(Boolean);
   const bilan = termine ? bilanSorties(b) : null;
   const etatStock = st === 'fermentation' ? 'attente' : s.total === 0 ? 'vide' : bas ? 'bas' : '';
   // Badges toujours sur leur propre ligne, sous le code : le nom tombe à la même hauteur sur toutes les cartes à badge
@@ -153,7 +153,6 @@ export function carteBrassin(b, { auj, seuil, href = '#' }) {
   // Brassin terminé sans bouteille : « Terminé » suffit, pas de grand « 0 » ; le nom prend toute la largeur
   const sansStock = termine && s.total === 0;
   return html`<a class="e-carte${bas ? ' e-carte--alerte' : ''}${termine ? ' e-carte--terminee' : ''}"${attributStyle(b)} href="${href}">
-    <span class="e-carte-bandeau">${styleEtiquette(b)}</span>
     <div class="e-carte-grille${sansStock ? ' e-carte-grille--sans-stock' : ''}">
       <div class="e-carte-haut">
         <span class="e-carte-code"><span class="e-code">${b.code}</span>${capsulesCarte(b)}</span>
@@ -178,7 +177,7 @@ export function carteBrassin(b, { auj, seuil, href = '#' }) {
 
 /* ---------- Fiche : en-tête ---------- */
 
-/** « 5,4 % · 4 jours en bouteille » sous le nom ; le style est dans le bandeau au-dessus. */
+/** « 5,4 % · 4 jours en bouteille » sous le nom ; le style est sur la ligne au-dessus. */
 export const metaBrassin = (b, auj) =>
   points('e-fiche-meta', [B.formaterDegre(b.abv), texteAge(b, auj)].filter(Boolean));
 

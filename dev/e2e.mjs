@@ -421,11 +421,11 @@ try {
   await etape('Thème auto qui suit le réglage sombre du téléphone', async () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     const fond = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.equal(fond, 'rgb(23, 18, 14)'); // --e-fond du thème sombre (#17120e)
+    assert.equal(fond, 'rgb(17, 21, 28)'); // --e-fond du thème sombre (#11151c)
     await page.emulateMedia({ colorScheme: 'light' });
   });
 
-  await etape('Couleurs : palette « Source » choisie, gardée à la réouverture, en clair et en sombre, puis retour à « Étiquette »', async () => {
+  await etape('Couleurs : palette « Source » choisie, gardée à la réouverture, en clair et en sombre, puis retour à « Registre »', async () => {
     const fond = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const palette = () => page.evaluate(() => document.documentElement.dataset.palette);
     await page.goto(`${BASE}#/reglages`);
@@ -455,7 +455,7 @@ try {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.click('.e-palette:has(input[value="etiquette"])');
     assert.equal(await palette(), undefined);
-    assert.equal(await fond(), 'rgb(244, 237, 225)'); // --e-fond d'« Étiquette » (#f4ede1)
+    assert.equal(await fond(), 'rgb(242, 243, 237)'); // --e-fond de « Registre », la palette de base (#f2f3ed)
   });
 
   let fichierSauvegarde;

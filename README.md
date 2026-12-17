@@ -202,16 +202,16 @@ Les données ne sont pas touchées par une mise à jour. Si le fichier `relais-r
 
 ### Revenir à une version précédente
 
-Avant un gros changement, la version en ligne est gardée sur GitHub sous une étiquette (tag) et une branche du même nom. Ainsi, la **2.0.5**, dernière version avant le design 2.0, est gardée sous l'étiquette `v2.0.5` et la branche `version-2.0.5`.
+Avant un gros changement, la version en ligne est gardée sur GitHub sous une étiquette (tag) et une branche du même nom. Ainsi, la **2.0.5**, dernière version avant le design 2.0, est gardée sous l'étiquette `v2.0.5` et la branche `version-2.0.5` ; la **2.2.4**, dernière version avant le design 3.0 « Registre de cave », sous l'étiquette `v2.2.4` et la branche `version-2.2.4`.
 
 Pour y revenir :
 
 ```
 git checkout main
-git checkout v2.0.5 -- .
+git checkout v2.2.4 -- .
 ```
 
-Puis passer `VERSION` dans `sw.js` à un numéro plus récent que la version en ligne (par exemple `2.1.1`), commiter et pousser. L'iPhone propose alors la mise à jour, qui remet l'ancienne apparence. Les données ne bougent pas : le design 2.0 n'a pas changé leur format.
+Puis passer `VERSION` dans `sw.js` à un numéro plus récent que la version en ligne (par exemple `3.0.1`), commiter et pousser. L'iPhone propose alors la mise à jour, qui remet l'ancienne apparence. Les données ne bougent pas : les designs 2.0 et 3.0 n'ont pas changé leur format.
 
 ---
 
@@ -230,8 +230,8 @@ Node.js est nécessaire (déjà installé sur ce PC).
 | `index.html` | Page unique de l'appli |
 | `css/app.css` | Apparence, thèmes clair et sombre |
 | `css/systeme.css` | Système de design : couleurs, espacements, composants (préfixe `e-`) |
-| `css/etiquette.css` | Design 2.0 « Étiquette » (2.1.0) : paysage du Naouri et frise en tête de la Cave, bandeau à la couleur du style, polices de l'étiquette |
-| `css/palettes.css` | Couleurs au choix (2.2.0) : six palettes, en clair et en sombre (Réglages › Apparence › Couleurs) |
+| `css/registre.css` | Design 3.0 « Registre de cave » (3.0.0) : couverture toilée et titre doré, page réglée à marge rouge, tampons, polices Old Standard et Archivo. Les choix et leurs raisons sont dans `DESIGN.md` |
+| `css/palettes.css` | Couleurs au choix (2.2.0) : six palettes, en clair et en sombre (Réglages › Apparence › Couleurs) ; chacune est un registre depuis la 3.0.0 |
 | `js/app.js` | Écrans, navigation et actions |
 | `js/brassins.js` | Règles métier : codes, stock, statut, garde, recherche, tri, contrôle des saisies |
 | `js/dryhop.js` | Dry hop : ajouts notés sur le brassin, saisie vérifiée, durée |

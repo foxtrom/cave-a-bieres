@@ -19,7 +19,7 @@ import * as F from './fermentation.js';
 import { POLICES } from './polices.js';
 import { copieRelaisDue, creerSauvegarde, donneesVides, empreinteDonnees, lireSauvegarde, nomFichierSauvegarde, normaliserDonnees, rappelSauvegarde } from './donnees.js';
 import * as stockage from './db.js';
-import { ICONES, PAYSAGE, confirmer, fermerFeuille, ouvrirFeuille, pluriel, toast } from './ui.js';
+import { ICONES, VIGNETTE, confirmer, fermerFeuille, ouvrirFeuille, pluriel, toast } from './ui.js';
 import { SYMBOLES, badge, bandeauStyle, blocEtat, blocStock, carteBrassin, couleurStyle, frise, metaBrassin, metriques, noteEditable } from './composants.js';
 
 const etat = {
@@ -216,23 +216,35 @@ const texteAPropos = () => html`${marque().nom}${marque().devise ? html`<br>${ma
 const longueurLettrage = (texte) => (texte.length <= 7 ? 'court' : texte.length <= 12 ? 'moyen' : texte.length <= 20 ? 'long' : 'tres-long');
 
 /**
- * En-tête de la Cave, design 2.0 « Étiquette » : le haut de l'étiquette imprimée (paysage du
- * Naouri, frise de petits sommets), puis le nom lettré comme sur l'étiquette (« BRASSERIE » en
- * petit au-dessus d'« ENSEN », même règle : lettrageMarque). Le titre h1 garde le nom tel qu'il
- * est réglé, pour les lecteurs d'écran ; le lettrage, décoratif, leur est caché.
+ * En-tête de la Cave, design 3.0 « Registre de cave » : la couverture toilée du registre, son
+ * titre doré au fer dans un double filet (« BRASSERIE » en petit au-dessus d'« ENSEN », même
+ * règle que l'étiquette : lettrageMarque), la crête du Naouri gravée au trait, puis la devise.
+ * Le titre h1 garde le nom tel qu'il est réglé, pour les lecteurs d'écran ; le lettrage et la
+ * crête, décoratifs, leur sont cachés.
  */
 function enteteMarque(resume) {
   const { nom, devise } = marque();
   const { petit, grand } = E.lettrageMarque(nom);
   return html`<div class="e-marque">
-    <div class="e-marque-paysage">${PAYSAGE}</div>
-    <div class="e-sommets" aria-hidden="true"></div>
-    <h1 class="e-cache">${nom}</h1>
-    <p class="e-lettrage" data-longueur="${longueurLettrage(grand)}" aria-hidden="true">${petit ? html`<span class="e-lettrage-petit">${petit}</span>` : ''}<span class="e-lettrage-grand">${grand}</span></p>
-    ${devise ? html`<p class="e-marque-devise">${devise}</p>` : ''}
+    <div class="e-titre-dore">
+      <h1 class="e-cache">${nom}</h1>
+      <p class="e-lettrage" data-longueur="${longueurLettrage(grand)}" aria-hidden="true">${petit ? html`<span class="e-lettrage-petit">${petit}</span>` : ''}<span class="e-lettrage-grand">${grand}</span></p>
+      ${VIGNETTE}
+      ${devise ? html`<p class="e-marque-devise">${devise}</p>` : ''}
+    </div>
     ${resume ? html`<p class="e-marque-resume">${resume}</p>` : ''}
   </div>`;
 }
+
+/**
+ * Page du registre (Cave, recherche, Historique) : une ligne par brassin, numérotée dans la
+ * marge rouge, sous des têtes de colonnes imprimées (décor : chaque ligne dit tout elle-même).
+ */
+const registre = (liste, { auj, seuil }) =>
+  html`<div class="e-cartes e-registre">
+    <p class="e-registre-tete" aria-hidden="true"><span>N°</span><span>Brassin</span><span>Bouteilles</span></p>
+    ${liste.map((b) => carteBrassin(b, { auj, seuil, href: lienBrassin(b) }))}
+  </div>`;
 
 function enteteBarre({ retour = null, titre, droite = null }) {
   return html`<div class="barre-titre">
@@ -329,7 +341,7 @@ function outilsCave(tri) {
 function listeAccueil(auj) {
   const tous = etat.donnees.brassins;
   const { tri, seuilStockBas: seuil } = etat.donnees.reglages;
-  const cartes = (liste) => html`<div class="e-cartes">${liste.map((b) => carteBrassin(b, { auj, seuil, href: lienBrassin(b) }))}</div>`;
+  const cartes = (liste) => registre(liste, { auj, seuil });
   if (etat.recherche.trim()) {
     const trouves = B.trier(B.rechercher(tous, etat.recherche), tri);
     if (!trouves.length) {
@@ -376,7 +388,7 @@ function vueHistorique() {
           <p class="e-liste-titre">${pluriel(termines.length, 'brassin terminé', 'brassins terminés')}</p>
           ${boutonTri('triHistorique', tri)}
         </div>
-        <div class="e-cartes">${termines.map((b) => carteBrassin(b, { auj, seuil, href: lienBrassin(b) }))}</div>`
+        ${registre(termines, { auj, seuil })}`
       : html`<div class="e-vide">
           ${SYMBOLES.termine}
           <p class="e-vide-titre">Aucun brassin terminé.</p>
@@ -3079,16 +3091,15 @@ function vueReglages() {
             (p) => html`<label class="e-palette">
               <input type="radio" name="palette" value="${p.id}" data-reglage="palette" ${r.palette === p.id ? 'checked' : ''}>
               <span class="e-palette-apercu" data-palette="${p.id}" aria-hidden="true">
-                <span class="e-palette-ciel">${PAYSAGE}</span>
-                <span class="e-palette-bandeau"><span class="e-sommets"></span></span>
-                <span class="e-palette-page"><span class="e-palette-carte"></span><span class="e-palette-bouton"></span></span>
+                <span class="e-palette-reliure"><span class="e-palette-titre"></span></span>
+                <span class="e-palette-page"><span class="e-palette-ligne"></span><span class="e-palette-ligne"></span><span class="e-palette-bouton"></span></span>
               </span>
               <span class="e-palette-nom">${p.nom}</span>
               <span class="e-palette-desc">${p.description}</span>
             </label>`,
           )}
         </div>
-        <p class="aide">Les bandeaux des styles et les étiquettes imprimées gardent leurs couleurs.</p>
+        <p class="aide">La couleur de chaque style et les étiquettes imprimées ne changent pas.</p>
       </section>
 
       <section class="bloc">

@@ -4,7 +4,7 @@
 // IMPORTANT : changer VERSION à chaque mise en ligne d'une modification,
 // sinon l'iPhone continuera d'utiliser l'ancienne copie.
 
-const VERSION = '2.2.4';
+const VERSION = '3.0.0';
 const CACHE = `ensen-${VERSION}`;
 
 const FICHIERS = [
@@ -13,7 +13,7 @@ const FICHIERS = [
   './manifest.webmanifest',
   './css/app.css',
   './css/systeme.css',
-  './css/etiquette.css',
+  './css/registre.css',
   './css/palettes.css',
   './js/app.js',
   './js/beerxml.js',
@@ -41,6 +41,10 @@ const FICHIERS = [
   './fonts/JosefinSans-LightItalic.ttf',
   './fonts/JosefinSans-Bold.ttf',
   './fonts/Courgette-Regular.ttf',
+  './fonts/OldStandard-Regular.woff',
+  './fonts/OldStandard-Italic.woff',
+  './fonts/OldStandard-Bold.woff',
+  './fonts/Archivo-Ensen.woff',
   './icons/icon.svg',
   './icons/icon-180.png',
   './icons/icon-192.png',

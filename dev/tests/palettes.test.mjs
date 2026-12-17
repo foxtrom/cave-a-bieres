@@ -1,5 +1,5 @@
 // Couleurs de l'appli au choix (css/palettes.css, js/palettes.js) : palettes complètes, lisibles,
-// sombre écrit à l'identique deux fois, « Étiquette » fidèle aux couleurs de base.
+// sombre écrit à l'identique deux fois, « Registre » (id « etiquette ») fidèle aux couleurs de base.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { donneesVides, normaliserDonnees } from '../../js/donnees.js';
 const lire = (chemin) => readFileSync(new URL(`../../${chemin}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const PALETTES_CSS = lire('css/palettes.css');
 const SYSTEME_CSS = lire('css/systeme.css');
-const ETIQUETTE_CSS = lire('css/etiquette.css');
+const REGISTRE_CSS = lire('css/registre.css');
 
 /** Jetons --e-… du bloc qui commence par ce sélecteur (seul sur sa ligne ou suivi d'une virgule). */
 function jetons(css, selecteur) {
@@ -50,12 +50,13 @@ const PAIRES = [
   ['segment-texte', ['segment-actif'], 4.5],
   ['entete-texte', ['entete'], 7],
   ['entete-doux', ['entete'], 4.5],
+  ['dorure', ['entete'], 4.5], // titre doré sur la couverture
   ['@message', ['message-fond'], 4.5],
   ['@alerte', ['fond', 'surface'], 4.5],
   ['@erreur', ['fond', 'surface'], 4.5],
 ];
 
-test('palettes : la liste des Réglages et le CSS se correspondent, « Étiquette » en premier', () => {
+test('palettes : la liste des Réglages et le CSS se correspondent, la palette de base en premier', () => {
   assert.equal(PALETTES[0].id, PALETTE_DEFAUT);
   assert.equal(new Set(PALETTES.map((p) => p.id)).size, PALETTES.length);
   const dansLeCss = [...PALETTES_CSS.matchAll(/\n\[data-palette="([a-z]+)"\] \{/g)].map(([, id]) => id);
@@ -95,18 +96,18 @@ test('palettes : textes, liens et boutons lisibles en clair et en sombre', () =>
   assert.deepEqual(echecs, []);
 });
 
-test('palette « Étiquette » : mêmes couleurs que la base (css/systeme.css et css/etiquette.css)', () => {
-  const baseClair = { ...jetons(SYSTEME_CSS, ':root {'), ...jetons(ETIQUETTE_CSS, ':root {') };
+test('palette de base « Registre » : mêmes couleurs que css/systeme.css et css/registre.css', () => {
+  const baseClair = { ...jetons(SYSTEME_CSS, ':root {'), ...jetons(REGISTRE_CSS, ':root {') };
   const baseSombre = {
     ...baseClair,
     ...jetons(SYSTEME_CSS, ':root[data-theme="sombre"] {'),
-    ...jetons(ETIQUETTE_CSS, ':root[data-theme="sombre"] {'),
+    ...jetons(REGISTRE_CSS, ':root[data-theme="sombre"] {'),
   };
   for (const [nom, valeur] of Object.entries(clair(PALETTE_DEFAUT))) assert.equal(valeur, baseClair[nom], `clair --e-${nom}`);
   for (const [nom, valeur] of Object.entries(sombreManuel(PALETTE_DEFAUT))) assert.equal(valeur, baseSombre[nom], `sombre --e-${nom}`);
 });
 
-test('réglage des couleurs : « Étiquette » d’office, palette inconnue remplacée', () => {
+test('réglage des couleurs : palette de base d’office, palette inconnue remplacée', () => {
   assert.equal(donneesVides().reglages.palette, PALETTE_DEFAUT);
   const lu = (reglages) => normaliserDonnees({ version: 4, brassins: [], reglages }).reglages.palette;
   assert.equal(lu({}), PALETTE_DEFAUT); // données d'avant la 2.2.0
